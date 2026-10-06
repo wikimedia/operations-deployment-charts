@@ -26,11 +26,26 @@ monitoring:
 nutcracker:
   version: 0.0.4
 
+# NOTE: Historically, changeprop exposed a NodePort Service. This is no longer
+# the case, and it exposes no Service at all (see mesh configuration below).
+# However, we retain a minimal 'service' values map (without port info), since
+# the names therein have other configuration use cases.
 service:
   deployment: "production"
-  port:
-    nodePort: 7272
 
+# changeprop uses the service mesh, but does not use it for inbound TLS
+# termination - only for outbound connectivity to dependency services.
+mesh:
+  enabled: true
+  sidecar: true
+  public_port: null  # No inbound TLS termination
+  telemetry:
+    enabled: true
+
+discovery:
+  # TODO: Add further listeners corresponding to dependency services.
+  listeners:
+    - mw-api-int-async
 
 external_services:
   kafka: [main-eqiad, main-codfw]
