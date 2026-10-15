@@ -1,6 +1,24 @@
 {{- range $name, $svc := .Values.llm_inference_services }}
 {{- if not $svc.model }}{{ fail (printf "llm_inference_services.%s: model.uri is required" $name) }}{{ end }}
 {{- if not $svc.model.uri }}{{ fail (printf "llm_inference_services.%s: model.uri is required" $name) }}{{ end }}
+{{- /*
+  A service that requests an AMD GPU must say which partition sizes it may run on,
+  with a required nodeAffinity term on amd.com/gpu.vram (T441312).
+*/}}
+{{- $tpl := $svc.template | default dict }}
+{{- $gpu := false }}
+{{- range $c := ($tpl.containers | default list) }}
+{{- range $kind := list "requests" "limits" }}
+{{- if ne (dig "resources" $kind "amd.com/gpu" "0" $c | toString) "0" }}{{ $gpu = true }}{{ end }}
+{{- end }}
+{{- end }}
+{{- if $gpu }}
+{{- $ok := false }}
+{{- range (dig "affinity" "nodeAffinity" "requiredDuringSchedulingIgnoredDuringExecution" "nodeSelectorTerms" list $tpl) }}
+{{- range .matchExpressions }}{{ if eq .key "amd.com/gpu.vram" }}{{ $ok = true }}{{ end }}{{ end }}
+{{- end }}
+{{- if not $ok }}{{ fail (printf "llm_inference_services.%s requests amd.com/gpu but has no required nodeAffinity term on amd.com/gpu.vram" $name) }}{{ end }}
+{{- end }}
 ---
 apiVersion: serving.kserve.io/v1alpha2
 kind: LLMInferenceService

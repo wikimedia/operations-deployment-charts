@@ -48,6 +48,10 @@ llm_inference_services:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
+                  - key: amd.com/gpu.vram
+                    operator: In
+                    values:
+                      - 192G
                   - key: kubernetes.io/hostname
                     operator: In
                     values:

@@ -59,6 +59,7 @@ spec:
         {{- end }}
       {{- end }}
       {{- $container_config := merge ($custom_predictor.container | default dict) ($generic_predictor.container | default dict) }}
+      {{- include "kserve-inference.assertGpuPlacement" (list (printf "inference_services.%s" $inference_name) $container_config $final_predictor_config) }}
       {{- if $container_config }}
       {{- toYaml $container_config | nindent 6 }}
       {{- end }}
