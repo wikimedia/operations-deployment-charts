@@ -34,7 +34,7 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ required "kubernetes_pod_operator.persistent_volume_claims[].claim_name is required" .claim_name }}
+  name: {{ include "evalValue" (dict "value" (required "kubernetes_pod_operator.persistent_volume_claims[].claim_name is required" .claim_name) "Root" $) }}
 spec:
   accessModes:
     - {{ .access_mode | default "ReadWriteMany" }}

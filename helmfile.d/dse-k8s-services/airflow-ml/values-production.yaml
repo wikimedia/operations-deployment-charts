@@ -14,7 +14,7 @@ config:
 # release). DAGs mount it via the operator's volumes/volume_mounts kwargs.
 kubernetes_pod_operator:
   persistent_volume_claims:
-    - claim_name: airflow-ml-model-training
+    - claim_name: "{{ template \"release.name\" $ }}-ml-model-training"
       size: 20Gi
       storage_class: ceph-rbd-ssd
       access_mode: ReadWriteOnce
