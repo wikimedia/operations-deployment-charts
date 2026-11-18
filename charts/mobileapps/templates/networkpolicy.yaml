@@ -27,8 +27,6 @@ spec:
         protocol: TCP
       {{- end }}{{- end }}
       {{- if .Values.monitoring.enabled }}
-      - port: 9102
-        protocol: TCP
       - port: {{ .Values.monitoring.prometheus.port }}
         protocol: TCP
       {{- end }}
