@@ -29,12 +29,8 @@ logging:
       named_levels: true
 
   {{- if .Values.monitoring.enabled }}
-# Statsd metrics reporter
+# Prometheus Metrics Endpoint
 metrics:
-  - name: mobileapps
-    host: localhost
-    port: 9125
-    type: statsd
   - name: mobileapps-prometheus
     type: prometheus
     port: {{ .Values.monitoring.prometheus.port }}
