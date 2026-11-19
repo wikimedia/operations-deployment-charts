@@ -21,6 +21,7 @@ ingress:
     - airflow-dumps.wikimedia.org
 
 app: # the webserver
+  replicas: 2
   requests:
     memory: 8Gi
   limits:
