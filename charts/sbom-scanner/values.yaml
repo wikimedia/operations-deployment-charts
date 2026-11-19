@@ -1,0 +1,52 @@
+# so base doesn't complain
+app: {}
+# Default values.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+monitoring:
+  # If enabled is true, monitoring annotations will be added to the deployment.
+  enabled: false
+
+# Additional resources if we want to add a port for a debugger to connect to.
+debug:
+  enabled: false
+  # Define here any port that you want to expose for debugging purposes
+  ports: []
+
+cronjobs:
+  sbom-scan-hourly:
+    schedule: '@daily'
+    name: sbom-scan-hourly
+    enabled: true
+    image_versioned: "repos/sre/sbom-scanner:2026-12-09-222027"
+    args:
+    - debmonitor
+    - --push-gateway-url=http://prometheus-pushgateway.discovery.wmnet
+    - --cert=/etc/debmonitor/ssl/tls.crt
+    - --key=/etc/debmonitor/ssl/tls.key
+    - --ca-file=/etc/debmonitor/ca.crt
+    concurrency: Replace
+    resources:
+      requests:
+        cpu: 500m
+        memory: 200M
+      limits:
+        cpu: 500m
+        memory: 200M
+    volumeMounts:
+    - name: debmonitor-creds
+      readOnly: true
+      mountPath: "/etc/debmonitor/ssl"
+config:
+  public: {}
+  private: {}
+
+docker:
+  registry: docker-registry.wikimedia.org
+  pull_policy: IfNotPresent
+resources:
+  replicas: 1
+
+monitoring:
+  # If enabled is true, monitoring annotations will be added to the deployment.
+  enabled: false
