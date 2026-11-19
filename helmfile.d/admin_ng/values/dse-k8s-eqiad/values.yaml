@@ -729,7 +729,11 @@ namespaces:
         max:
           memory: "5Gi"
           cpu: "9"
-  research: {}
+  research:
+    tlsHostnames:
+    - research-tools
+    tlsExtraSANs:
+    - research-tools.wikimedia.org
   spark:
     deployClusterRole: deploy-spark-support
     deployTLSCertificate: false
