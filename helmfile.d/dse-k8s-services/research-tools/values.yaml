@@ -1,0 +1,65 @@
+# research-tools: read API and web tools of the Research team, on the
+# research-serving stores (articles, traffic patterns). The image is still
+# named vector-search.
+#
+# The release "main" owns the host research-tools.<domain> (Gateway
+# research-tools-main). Later releases of this chart (other datasets) and
+# other tools in the research namespace attach their path routes to this
+# Gateway with ingress.existingGatewayName: research/research-tools-main.
+app:
+  # The mesh sends the traffic to CAS (auth_proxy.httpd_cas.port). CAS sends
+  # it to the app on 8080.
+  version: "7a681760@sha256:aaf45ebed85e3a168c4b2a5b0cf27b4483efe2f52ab58187590c723a9ff04142"
+  # Limit ranges of the namespace: 8Gi for each container, 10Gi for the pod
+  # (app + mesh + CAS). Measured on stat1010 (one worker, dev stores):
+  # 2.1 GB peak RSS. The cache limits below add at most 4 GiB.
+  requests:
+    cpu: 2
+    memory: 6Gi
+  limits:
+    cpu: 4
+    memory: 8Gi
+
+config:
+  public:
+    # Development stores of the research-datasets pipeline.
+    ARTICLES_KV_URI: "s3://vector-search/dev/fab/article_serving/articles_kv"
+    ARTICLES_VECTORS_URI: "s3://vector-search/dev/fab/article_serving/articles_vectors"
+    TRAFFIC_PATTERNS_LANCEDB_URI: "s3://vector-search/dev/fab/traffic_pageviews/lancedb"
+    # Cache limits for one worker in an 8Gi container (the app defaults are
+    # 14 GiB, 2 GiB and 12 GiB).
+    ARTICLES_INDEX_CACHE_SIZE_BYTES: "2147483648" # 2 GiB
+    ARTICLES_KV_CACHE_BYTES: "536870912" # 512 MiB
+    TRAFFIC_PATTERNS_INDEX_CACHE_SIZE_BYTES: "1610612736" # 1.5 GiB
+    # S3 (Ceph RGW of DPE). The keys are in the private values.
+    AWS_ENDPOINT_URL: "https://rgw.eqiad.dpe.anycast.wmnet"
+    AWS_DEFAULT_REGION: "dpe"
+    # MediaWiki API through the service mesh (discovery listener below).
+    MEDIAWIKI_API_PROXY: "http://localhost:6500"
+    # No ipoid enrichment for now.
+    IPOID_URL: ""
+
+discovery:
+  listeners:
+    - mw-api-int-async-ro
+
+external_services:
+  s3:
+    - eqiad-dpe
+  cas:
+    - idp
+
+auth_proxy:
+  httpd_cas:
+    version: 2.4.67-1
+    site:
+      server_name: research-tools.wikimedia.org
+      cas_root_proxied_as: https://research-tools.wikimedia.org
+
+# Ingress stays off until the IDP knows the service (puppet idp.yaml) and
+# the host research-tools is in DNS and in the namespace certificate.
+ingress:
+  gatewayHosts:
+    default: research-tools
+    extraFQDNs:
+    - research-tools.wikimedia.org
