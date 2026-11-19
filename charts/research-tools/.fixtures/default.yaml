@@ -1,0 +1,43 @@
+config:
+  public:
+    # Development stores of the research-datasets pipeline.
+    ARTICLES_KV_URI: "s3://vector-search/dev/fab/article_serving/articles_kv"
+    ARTICLES_VECTORS_URI: "s3://vector-search/dev/fab/article_serving/articles_vectors"
+    TRAFFIC_PATTERNS_LANCEDB_URI: "s3://vector-search/dev/fab/traffic_pageviews/lancedb"
+    # Cache limits for one worker in an 8Gi container (the app defaults are
+    # 14 GiB, 2 GiB and 12 GiB).
+    ARTICLES_INDEX_CACHE_SIZE_BYTES: "2147483648" # 2 GiB
+    ARTICLES_KV_CACHE_BYTES: "536870912" # 512 MiB
+    TRAFFIC_PATTERNS_INDEX_CACHE_SIZE_BYTES: "1610612736" # 1.5 GiB
+    # S3 (Ceph RGW of DPE). The keys are in the private values.
+    AWS_ENDPOINT_URL: "https://rgw.eqiad.dpe.anycast.wmnet"
+    AWS_DEFAULT_REGION: "dpe"
+    # MediaWiki API through the service mesh (discovery listener below).
+    MEDIAWIKI_API_PROXY: "http://localhost:6500"
+    # No ipoid enrichment for now.
+    IPOID_URL: ""
+
+discovery:
+  listeners:
+    - mw-api-int-async-ro
+
+external_services:
+  s3:
+    - eqiad-dpe
+  cas:
+    - idp
+
+auth_proxy:
+  httpd_cas:
+    version: 2.4.67-1
+    site:
+      server_name: research-tools-ci.discovery.wmnet
+      cas_root_proxied_as: https://research-tools-ci.discovery.wmnet:30443
+
+# Ingress stays off until the IDP knows the service (puppet idp.yaml) and
+# the host research-tools is in DNS and in the namespace certificate.
+ingress:
+  gatewayHosts:
+    default: research-tools-ci
+    extraFQDNs:
+    - research-tools-ci.wikimedia.org
