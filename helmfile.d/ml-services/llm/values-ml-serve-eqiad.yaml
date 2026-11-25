@@ -188,7 +188,7 @@ inference_services:
   semantic-highlighting:
     predictor:
       image: "machinelearning-liftwing-inference-services-semantic-highlighting"
-      image_version: "2026-09-16-093148-publish"
+      image_version: "2026-11-23-085329-publish"
       custom_env:
         - name: MODEL_NAME
           value: "semantic-highlighting"
@@ -197,8 +197,13 @@ inference_services:
         - name: MODEL_PATH
           value: "/mnt/models"
         - name: SH_DTYPE
-          # Use default model prediction, bfloat16 does not yield better perfs
-          value: "float32"
+          value: "float16"
+        # hipBLASLt spends ~0.5 s of CPU per fp16 GEMM on MI300X CPX partitions
+        # (it rejects solutions on every call). Route fp16 GEMMs to rocBLAS.
+        - name: TORCH_BLAS_PREFER_HIPBLASLT  # plain matmuls / bmm
+          value: "0"
+        - name: DISABLE_ADDMM_CUDA_LT  # nn.Linear (matmul + bias)
+          value: "1"
         - name: SH_MAX_ANSWER_LEN
           # Max answer span length (in tokens)
           value: "30"
@@ -206,11 +211,14 @@ inference_services:
           # Candidate starts/ends considered when decoding
           value: "20"
         - name: SH_BATCH_SIZE
-          # Default result set size on web is 20
-          value: "20"
+          # Default result set size on web is 20 (+1 due to mediawiki overfetch)
+          value: "21"
         - name: SH_MIN_CONTEXT_TOKENS
           # Passages shorter than this skip inference and return no highlight; `0` disables
           value: "40"
+        - name: NUM_THREADS
+          # Limit torch CPU threads to avoid oversubscription on the few pod CPUs
+          value: "1"
       container:
         resources:
           limits:
@@ -224,7 +232,8 @@ inference_services:
             amd.com/gpu: "1"
             ephemeral-storage: 10Gi
       config:
-        maxReplicas: 1
+        minReplicas: 3
+        maxReplicas: 3
         affinity:
           nodeAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:
@@ -278,18 +287,17 @@ inference_services:
       container:
         resources:
           limits:
-            cpu: "4"
-            memory: 16Gi
+            cpu: "1"
+            memory: 8Gi
             amd.com/gpu: "1"
             ephemeral-storage: 15Gi
           requests:
-            cpu: "2"
-            memory: 16Gi
+            cpu: "1"
+            memory: 8Gi
             amd.com/gpu: "1"
             ephemeral-storage: 10Gi
       config:
-        minReplicas: 3
-        maxReplicas: 3
+        maxReplicas: 1
         affinity:
           nodeAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:
