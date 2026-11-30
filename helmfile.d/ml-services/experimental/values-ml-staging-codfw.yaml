@@ -68,7 +68,7 @@ external_services:
 #
 # Hardware note: ml-staging has mixed GPUs, not all MI210:
 #   * ml-staging2001 is MI100 (gfx908). The image below has no gfx908 kernels, so
-#     vLLM segfaults there -- pin GPU llmisvcs to ml-staging2003 with a nodeSelector.
+#     vLLM segfaults there -- require the 64G (MI210) GPU partition for GPU llmisvcs.
 #   * ml-staging2003 is MI210 (aldebaran, gfx90a). It has no hardware FP8, but vLLM
 #     serves the block-scaled FP8 checkpoints under s3://wmf-ml-models/llm/ through a
 #     Triton kernel, so they are usable.
@@ -114,8 +114,14 @@ llm_inference_services:
             # If vLLM cannot infer the task for this checkpoint, add --task embed.
             - name: VLLM_ADDITIONAL_ARGS
               value: "--max-model-len 4096 --gpu-memory-utilization 0.85"
-      # No tolerations or nodeAffinity: nothing else in ml-staging requests a GPU,
-      # and the mi300x taint does not apply to these nodes.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: amd.com/gpu.vram
+                    operator: In
+                    values: ["64G"]
   llm-qwen3-14b-fp8:
     model:
       uri: s3://wmf-ml-models/llm/qwen3-14b-fp8/
@@ -167,7 +173,11 @@ llm_inference_services:
               value: "0"
             - name: TORCH_BLAS_PREFER_HIPBLASLT
               value: "1"
-      # ml-staging2001 is MI100 (gfx908) and the amd-vllm032 image has no gfx908
-      # kernels, so vLLM segfaults there. Pin to the MI210 (gfx90a) node.
-      nodeSelector:
-        kubernetes.io/hostname: ml-staging2003.codfw.wmnet
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: amd.com/gpu.vram
+                    operator: In
+                    values: ["64G"]
