@@ -1,0 +1,48 @@
+app:
+  image: repos/sre/grafana
+  version: main  #TODO: set up better versioning
+
+resources:
+  replicas: 1
+
+service:
+  deployment: production
+
+monitoring:
+  enabled: true
+
+mesh:
+  enabled: true
+  public_port: 8000
+  certmanager:
+    extraFQDNs:
+      - grafana-public.wikimedia.org
+      - grafana.wikimedia.org
+
+ingress:
+  enabled: true
+  gatewayHosts:
+    default: grafana-public
+    extraFQDNs:
+      - grafana-public.wikimedia.org
+      - grafana.wikimedia.org
+  httproutes:
+    # Keep grafana metrics off the internet
+    - name: block-metrics
+      match:
+        - uri:
+            regex: "^/+metrics(/.*)?$"
+            ignoreUriCase: true
+      directResponse:
+        status: 404
+    # Setting httproutes drops the module's default route, so it is restated here
+    - name: default-destination
+      route:
+        - destination:
+            host: grafana-main-tls-service.grafana-public.svc.cluster.local
+            port:
+              number: 8000
+
+config:
+  public:
+    GF_SERVER_ROOT_URL: https://grafana-public.wikimedia.org/
