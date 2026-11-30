@@ -1,3 +1,6 @@
+## mcrouter 1.3.8
+- Add cache.mcrouter.allow_label to label pods that use the mcrouter DaemonSet
+
 ## mcrouter 1.3.5
 - Add EXTRA_ARGS env var to allow passing extra command line arguments to mcrouter
 
