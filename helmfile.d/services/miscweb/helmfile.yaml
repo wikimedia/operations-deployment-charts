@@ -29,7 +29,6 @@ environments:
         - design-landing-page
         - security-landing-page
         - wikipedia25
-        # - status decomissioning T318804
       - "/etc/helmfile-defaults/clusterinfo-{{ .Environment.Name }}.yaml"
     missingFileHandler: Warn
   eqiad:
@@ -122,8 +121,6 @@ releases:
   - name: os-reports
     <<: *default
   - name: wikipedia25
-    <<: *default
-  - name: status
     <<: *default
   - name: wmf-navigator
     <<: *default
