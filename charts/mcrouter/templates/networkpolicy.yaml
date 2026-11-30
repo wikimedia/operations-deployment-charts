@@ -13,7 +13,28 @@ spec:
   {{- end }}
     - Ingress
   ingress:
+  {{- with (.Values.networkpolicy.ingress).allowed_label }}
+    # Allow pods with the label {{ . }}=true, in any namespace, to reach mcrouter.
+    # For instance with networkpolicy.ingress.allowed_label: "allow_mcrouter"
+    # pods with the allow_mcrouter=true label will be allowed through.
+    - from:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              {{ . }}: "true"
+      ports:
+        - port: {{ $.Values.cache.mcrouter.port }}
+          protocol: TCP
+    {{- if $.Values.monitoring.enabled }}
+    # Allow Prometheus to scrape the mcrouter exporter.
     - ports:
+        - port: 9151
+          protocol: TCP
+    {{- end }}
+  {{- else }}
+    # Allow all ingress traffic.
+    - ports:
+  {{- end }}
 {{- if .Values.networkpolicy.egress.enabled }}
   egress:
     {{- include "base.networkpolicy.egress-basic" .Values }}

@@ -1,9 +1,8 @@
 {{- define "cache.mcrouter.container" -}}
 {{- if .Values.cache.mcrouter.enabled }}
 # enabled: true uses a pod-local mcrouter sidecar
-# enabled: false means either no mcrouter (local memcached, etc., rare) or.
-# that we are using an external mcrouter. In production, this is the mcrouter.
-# DaemonSet
+# enabled: false means either no mcrouter (local memcached, etc., rare) or
+# that we are using an external mcrouter. In production, this is the mcrouter DaemonSet
 
 # TODO: understand how to make mcrouter use the
 # application CA when connecting to memcached via TLS

@@ -108,5 +108,9 @@ monitoring:
 networkpolicy:
   egress:
     enabled: false
+  ingress:
+    # If set, only pods with this label set to "true" can reach mcrouter.
+    # Pods in all namespaces are matched. If unset, all ingress is allowed.
+    allowed_label: null
 
 
