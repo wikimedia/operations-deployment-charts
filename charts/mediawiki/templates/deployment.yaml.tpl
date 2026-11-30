@@ -22,6 +22,7 @@ spec:
         release: {{ .Release.Name }}
         deployment: {{ .Release.Namespace }}
         routed_via: {{ .Values.routed_via | default .Release.Name }}
+        {{- include "cache.mcrouter.allow_label" . | indent 8 }}
       annotations:
         checksum/sites: {{ include "mw.web-sites" . | sha256sum }}
         {{- if  .Values.php.envvars}}

@@ -23,6 +23,7 @@ spec:
         release: {{ .Release.Name }}
         deployment: {{ .Release.Namespace }}
         routed_via: {{ .Values.routed_via | default .Release.Name }}
+        {{- include "cache.mcrouter.allow_label" . | indent 8 }}
         {{- if .Values.mwscript.labels }}
         # The wrapper script adds "username" and "script" labels.
         {{- toYaml .Values.mwscript.labels | nindent 8 }}
@@ -112,6 +113,7 @@ spec:
         release: {{ $.Release.Name }}
         deployment: {{ $.Release.Namespace }}
         routed_via: {{ $.Values.routed_via | default $.Release.Name }}
+        {{- include "cache.mcrouter.allow_label" $ | indent 8 }}
       annotations:
         # Scrape our metrics port
         prometheus.io/scrape_by_name: "true"

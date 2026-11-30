@@ -36,6 +36,7 @@ spec:
             team: "{{ $jobConfig.labels.team }}"
             script: "{{ $jobConfig.labels.script }}"
             cronjob: "{{ $jobConfig.name }}"
+            {{- include "cache.mcrouter.allow_label" $ | indent 12 }}
           annotations:
             {{- if not $flags.native_sidecars }}
             # Shut down the pod (via k10s-controller-sidecars) when the -app container is finished, even
@@ -112,6 +113,7 @@ spec:
             app: {{ template "base.name.chart" $ }}
             release: {{ .Release.Name }}
             deployment: {{ .Release.Namespace }}
+            {{- include "cache.mcrouter.allow_label" $ | indent 12 }}
           annotations:
             {{- if not $flags.native_sidecars }}
             # Shut down the pod (via k8s-controller-sidecars) when the -app container is finished, even

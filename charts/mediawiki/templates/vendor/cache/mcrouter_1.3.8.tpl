@@ -1,5 +1,9 @@
 {{- define "cache.mcrouter.container" -}}
 {{- if .Values.cache.mcrouter.enabled }}
+# enabled: true uses a pod-local mcrouter sidecar
+# enabled: false means either no mcrouter (local memcached, etc., rare) or
+# that we are using an external mcrouter. In production, this is the mcrouter DaemonSet
+
 # TODO: understand how to make mcrouter use the
 # application CA when connecting to memcached via TLS
 - name: {{ template "base.name.release" . }}-mcrouter
@@ -184,6 +188,17 @@
 {{/* End of code for compatibility with 1.2 */}}
 
 {{/* Networkpolicy egress */}}
+{{/*
+ Pod label that lets the pods connect to the mcrouter DaemonSet.
+ The module adds the label only when the local mcrouter is disabled.
+ Use this label with networkpolicy.ingress.allowed_label in the mcrouter chart.
+*/}}
+{{- define "cache.mcrouter.allow_label" }}
+{{- if not .Values.cache.mcrouter.enabled }}
+allow_mcrouter: "true"
+{{- end }}
+{{- end }}
+
 {{- define "cache.mcrouter.egress" -}}
 {{- if .Values.cache.mcrouter.enabled }}
   {{- with .Values.cache.mcrouter -}}

@@ -375,6 +375,10 @@ app:
 cache:
   mcrouter:
     port: 11213
+    # enabled: true uses a pod-local mcrouter sidecar
+    # enabled: false means either no mcrouter (local memcached, etc., rare) or 
+    # that we are using an external mcrouter. In production, this is the mcrouter 
+    # DaemonSet
     enabled: false
     # Needs to finish after envoy, so it's set to mesh.prestop_sleep + 1
     prestop_sleep: 8
