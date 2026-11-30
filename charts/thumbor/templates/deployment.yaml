@@ -24,6 +24,7 @@ spec:
         app: {{ template "base.name.chart" . }}
         release: {{ .Release.Name }}
         routed_via: {{ .Values.routed_via | default .Release.Name }}
+        {{- include "cache.mcrouter.allow_label" . | indent 8 }}
       annotations:
         checksum/secrets: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
         checksum/thumbor: {{ include "thumbor_server.config" . | sha256sum }}
