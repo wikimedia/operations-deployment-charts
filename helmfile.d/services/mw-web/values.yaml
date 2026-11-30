@@ -10,7 +10,7 @@ resources:
   #   --query-end "2026-08-31T00:00Z" \
   #   --target-utilization 0.75 --target-quantile 0.95 \
   #   --is-global
-  replicas: 800
+  replicas: 600  # Scaled to 75% of 800 replicas total (T439955)
 
 mesh:
   image_version: 1.40.1-1
