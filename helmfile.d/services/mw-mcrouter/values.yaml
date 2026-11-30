@@ -44,6 +44,9 @@ cache:
 networkpolicy:
   egress:
     enabled: true
+  ingress:
+    # Only pods with allow_mcrouter=true can connect to mcrouter.
+    allowed_label: allow_mcrouter
 
 tolerations:
   - key: dedicated
