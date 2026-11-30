@@ -3,7 +3,7 @@
 # Incrementally exchange capacity between this and the "main" release in order
 # to actuate the migration.
 resources:
-  replicas: 90  # Scaled to 50% of 180 replicas total (T439955)
+  replicas: 179  # Scaled to 100% of 180 replicas total, less 1 on main (T439955)
 
 # During the early phases of a migration when the number of replicas is small,
 # it may be useful to increase maxUnavailable (default: 6%) and / or maxSurge

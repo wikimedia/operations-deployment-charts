@@ -4,7 +4,7 @@ resources:
 # We aim for ~3% of the deployment for canaries, rounding up.
   # October 2025 sizing for *multi-DC* serving:
   #replicas: 180
-  replicas: 90  # Scaled to 50% of 180 replicas total (T439955)
+  replicas: 1  # Keep 1 replica, migration serves the rest (T439955)
   # September 2025 Switchover sizing (estimated) for *single-DC* serving:
   #replicas: 230
 
