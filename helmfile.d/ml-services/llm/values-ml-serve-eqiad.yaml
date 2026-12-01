@@ -2,7 +2,7 @@ inference_services:
   embeddings:
     predictor:
       image: "machinelearning-liftwing-inference-services-embeddings"
-      image_version: "2026-11-13-192530-publish"
+      image_version: "2026-07-07-082648-publish"
       custom_env:
         - name: MODEL_NAME
           value: "qwen3-embedding"
@@ -18,9 +18,6 @@ inference_services:
           value: "flash_attention_2"
         - name: MAX_LENGTH
           value: "500"
-        # HIP graph capture for this pooling model on vLLM 0.22 exceeds the Knative progress deadline.
-        - name: ENFORCE_EAGER
-          value: "True"
       container:
         resources:
           limits:
