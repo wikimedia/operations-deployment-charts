@@ -87,41 +87,6 @@ autoscaling:
   prometheus: http://prometheus.svc.codfw.wmnet/k8s-mlstaging
 
 llm_inference_services:
-  # First llmisvc service. Deliberately the smallest model available, to prove the
-  # control plane, the preset, the storage-initializer and the vLLM boot path with
-  # the fastest possible turnaround.
-  llm-qwen3-embedding:
-    model:
-      uri: s3://wmf-ml-models/qwen3-embedding-0.6b/20251218133542/
-      name: qwen3-embedding-0.6b
-    replicas: 1
-    template:
-      containers:
-        - name: main
-          resources:
-            requests:
-              cpu: "4"
-              memory: 8Gi
-              ephemeral-storage: 10Gi
-              amd.com/gpu: "1"
-            limits:
-              cpu: "8"
-              memory: 16Gi
-              ephemeral-storage: 15Gi
-              amd.com/gpu: "1"
-          env:
-            # Conservative for a first run: no aiter, no FP8, modest context.
-            # If vLLM cannot infer the task for this checkpoint, add --task embed.
-            - name: VLLM_ADDITIONAL_ARGS
-              value: "--max-model-len 4096 --gpu-memory-utilization 0.85"
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: amd.com/gpu.vram
-                    operator: In
-                    values: ["64G"]
   llm-qwen3-14b-fp8:
     model:
       uri: s3://wmf-ml-models/llm/qwen3-14b-fp8/
