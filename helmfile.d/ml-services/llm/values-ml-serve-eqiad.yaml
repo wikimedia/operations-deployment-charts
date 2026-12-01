@@ -2,7 +2,7 @@ inference_services:
   embeddings:
     predictor:
       image: "machinelearning-liftwing-inference-services-embeddings"
-      image_version: "2026-07-07-082648-publish"
+      image_version: "2026-11-13-192530-publish"
       custom_env:
         - name: MODEL_NAME
           value: "qwen3-embedding"
@@ -51,7 +51,7 @@ inference_services:
   jina-embeddings:
     predictor:
       image: "machinelearning-liftwing-inference-services-embeddings-transformers"
-      image_version: "2026-07-31-125251-publish"
+      image_version: "2026-11-13-193415-publish"
       custom_env:
         - name: MODEL_NAME
           value: "jina-embeddings"
@@ -105,7 +105,7 @@ inference_services:
   cope-b-a4b:
     predictor:
       image: "machinelearning-liftwing-inference-services-policy-violation-cope-b-a4b"
-      image_version: "2026-07-06-073804-publish"
+      image_version: "2026-11-13-193507-publish"
       custom_env:
         - name: MODEL_NAME
           value: "cope-b-a4b"
@@ -145,7 +145,7 @@ inference_services:
   llm-clef-flash:
     predictor:
       image: "machinelearning-liftwing-inference-services-decision-models-clef"
-      image_version: "2026-10-26-083051-publish"
+      image_version: "2026-11-13-193446-publish"
       custom_env:
         - name: MODEL_NAME
           value: "llm-clef-flash"
@@ -213,7 +213,7 @@ inference_services:
         maxReplicas: 4
         timeout: 600
       image: "machinelearning-liftwing-inference-services-tts"
-      image_version: "2026-10-26-090325-publish"
+      image_version: "2026-11-13-133719-publish"
       custom_env:
         - name: MODEL_NAME
           value: "tts"
