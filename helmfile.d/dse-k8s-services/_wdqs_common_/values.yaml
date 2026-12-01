@@ -178,7 +178,6 @@ proxy:
 mesh:
   # Kept above the proxy's 60s request timeout so the two deadlines don't race.
   upstream_timeout: "65s"
-  idle_timeout: "60s"
 
   # Custom Envoy histogram buckets for request latency (rq_time).
   #
