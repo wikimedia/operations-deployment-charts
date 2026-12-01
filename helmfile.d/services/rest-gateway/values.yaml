@@ -1259,7 +1259,7 @@ main_app:
     - name: wdqs-query-next
       domain: query-next.wikidata.org
       cluster: query-next
-      timeout: 60s              # match the wdqs-proxy downstream SPARQL read timeout
+      timeout: 120s              # Long enough so that only idle_timeout takes effect
       csp_enabled: false
       api_cors_enabled: true     # SPARQL can be called cross-origin from browsers (Query UI)
       request_headers_to_remove: ["cookie"]
@@ -1272,7 +1272,7 @@ main_app:
     - name: wdqs-query-scholarly-next
       domain: query-scholarly-next.wikidata.org
       cluster: query-scholarly-next
-      timeout: 60s
+      timeout: 120s              # Long enough so that only idle_timeout takes effect
       csp_enabled: false
       api_cors_enabled: true
       request_headers_to_remove: ["cookie"]
@@ -1364,8 +1364,7 @@ main_app:
       tls: true
       port: 30443
       ingress: true
-      timeout: 60s
-      idle_timeout: 42s
+      idle_timeout: 60s # Match upstream tls terminator idle_timeout
       # TODO(gmodena): interanl/external routes currently point to the same host.
       # Needs update once deployment is finalized.
       internal_host: wdqs2-main-external.discovery.wmnet
@@ -1373,8 +1372,7 @@ main_app:
       tls: true
       port: 30443
       ingress: true
-      timeout: 60s
-      idle_timeout: 42s
+      idle_timeout: 60s # Match upstream tls terminator idle_timeout
       # TODO(gmodena): internal/external routes currently point to the same host.
       # Needs update once deployment is finalized.
       internal_host: wdqs2-scholarly-external.discovery.wmnet
