@@ -18,6 +18,9 @@ inference_services:
           value: "flash_attention_2"
         - name: MAX_LENGTH
           value: "500"
+        # HIP graph capture for this pooling model on vLLM 0.22 exceeds the Knative progress deadline.
+        - name: ENFORCE_EAGER
+          value: "True"
       container:
         resources:
           limits:
