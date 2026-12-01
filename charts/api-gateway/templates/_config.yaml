@@ -424,7 +424,7 @@ static_resources:
           http_protocol_options: {}
         common_http_protocol_options:
           max_requests_per_connection: 1000
-          idle_timeout: {{ $.Values.main_app.idle_timeout }}
+          idle_timeout: {{ $cluster_opts.idle_timeout | default $.Values.main_app.idle_timeout }}
     type: {{ $cluster_opts.type }}
     lb_policy: ROUND_ROBIN
     # required for non-ipv6 services on localhost or elsewhere
@@ -469,7 +469,7 @@ static_resources:
           http_protocol_options: {}
         common_http_protocol_options:
           max_requests_per_connection: 1000
-          idle_timeout: {{ $.Values.main_app.idle_timeout }}
+          idle_timeout: {{ $cluster_opts.idle_timeout | default $.Values.main_app.idle_timeout }}
     type: LOGICAL_DNS
     lb_policy: ROUND_ROBIN
     # required for non-ipv6 services on localhost or elsewhere

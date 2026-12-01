@@ -1365,6 +1365,7 @@ main_app:
       port: 30443
       ingress: true
       timeout: 60s
+      idle_timeout: 42s
       # TODO(gmodena): interanl/external routes currently point to the same host.
       # Needs update once deployment is finalized.
       internal_host: wdqs2-main-external.discovery.wmnet
@@ -1373,6 +1374,7 @@ main_app:
       port: 30443
       ingress: true
       timeout: 60s
+      idle_timeout: 42s
       # TODO(gmodena): internal/external routes currently point to the same host.
       # Needs update once deployment is finalized.
       internal_host: wdqs2-scholarly-external.discovery.wmnet
