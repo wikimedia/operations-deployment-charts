@@ -54,7 +54,7 @@ reindex:
     memory: 300Mi
 
 consumer:
-  version: v0.4.0
+  version: v1.0.0
   config:
     public:
       BATCH_SIZE: 100000
@@ -62,8 +62,6 @@ consumer:
       BATCH_TIMEOUT: 10
       HEAP_SIZE: 2g
       LOG_LEVEL: DEBUG
-      # T445272
-      JAVA_TOOL_OPTIONS: "-XX:-UseBASE64Intrinsics"
   metricsPort: 9101
   requests:
     cpu: 2
