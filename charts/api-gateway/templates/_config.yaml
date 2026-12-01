@@ -195,6 +195,7 @@ static_resources:
                   {{- end }}
                   route: "%ROUTE_NAME%"
           use_remote_address: true
+          preserve_external_request_id: true
 {{- if .Values.main_app.normalise_paths }}
           normalize_path: true
 {{- end }}
