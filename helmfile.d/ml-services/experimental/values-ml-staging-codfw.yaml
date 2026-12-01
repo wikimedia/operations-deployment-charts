@@ -2,7 +2,7 @@ inference_services:
   editing-suggestions:
     predictor:
       image: "machinelearning-liftwing-inference-services-editing-suggestions"
-      image_version: "2026-07-06-083804-publish"
+      image_version: "2026-11-13-135407-publish"
       custom_env:
         - name: STORAGE_URI
           value: "s3://wmf-ml-models/editing-suggestions/v1/20260831105117/"
@@ -30,7 +30,7 @@ inference_services:
         maxReplicas: 4
         timeout: 600
       image: "machinelearning-liftwing-inference-services-tts"
-      image_version: "2026-10-26-090325-publish"
+      image_version: "2026-11-13-133719-publish"
       custom_env:
         - name: MODEL_NAME
           value: "tts"
