@@ -73,11 +73,9 @@ consumer:
     memory: 4Gi
 
 health:
-  version: v0.0.3
+  version: v1.0.0
   config:
     public:
-      # T445272
-      JAVA_TOOL_OPTIONS: "-XX:-UseBASE64Intrinsics"
       QUARKUS_LOG_CATEGORY__org.wikimedia.wdqs__LEVEL: DEBUG
       # Pool the pod as soon as the index is loaded, without waiting for the
       # consumer to catch up with Kafka lag. The health-monitor has no toggle
