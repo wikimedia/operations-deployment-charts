@@ -60,7 +60,7 @@ inference_services:
         minReplicas: 5
         maxReplicas: 15
       image: "machinelearning-liftwing-inference-services-revertrisk"
-      image_version: "2026-06-25-124509-publish"
+      image_version: "2026-11-13-134646-publish"
       custom_env:
         - name: MODEL_NAME
           value: "revertrisk-language-agnostic"
@@ -89,7 +89,7 @@ inference_services:
         minReplicas: 5
         maxReplicas: 10
       image: "machinelearning-liftwing-inference-services-revertrisk-multilingual"
-      image_version: "2026-06-25-124509-publish"
+      image_version: "2026-11-13-134730-publish"
       custom_env:
         - name: MODEL_NAME
           value: "revertrisk-multilingual"
@@ -121,7 +121,7 @@ inference_services:
         minReplicas: 1
         maxReplicas: 3
       image: "machinelearning-liftwing-inference-services-revertrisk"
-      image_version: "2026-04-27-111817-publish"
+      image_version: "2026-11-13-134646-publish"
       custom_env:
         - name: MODEL_NAME
           value: "revertrisk-language-agnostic"
@@ -145,7 +145,7 @@ inference_services:
         minReplicas: 1
         maxReplicas: 3
       image: "machinelearning-liftwing-inference-services-revertrisk-multilingual"
-      image_version: "2026-01-15-110714-publish"
+      image_version: "2026-11-13-134730-publish"
       custom_env:
         - name: MODEL_NAME
           value: "revertrisk-multilingual"
@@ -181,7 +181,7 @@ inference_services:
                       operator: In
                       values: ["64G"]
       image: "machinelearning-liftwing-inference-services-revertrisk-wikidata"
-      image_version: "2026-06-26-124615-publish"
+      image_version: "2026-11-13-134754-publish"
       custom_env:
         - name: MODEL_NAME
           value: "revertrisk-wikidata"
