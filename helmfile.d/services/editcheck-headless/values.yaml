@@ -7,18 +7,20 @@ chartName: editcheck-headless
 
 app:
   image: repos/mediawiki/services/editcheck-headless
-  version: 2026-11-05-212150-production
+  version: 2026-12-02-151801-production
   port: 3000
   metricsPort: 9102
   # One browser for each pinned wiki, plus one shared browser for all other
   # wikis. That is two here. A session runs one check at a time, so the
   # browser count bounds concurrency, not the cores.
   #
-  # These figures are a guess. The pilot exists to measure them (T432286).
-  # Read editcheck_headless_browser_rss_bytes. The memory request stays below
-  # the limit, so that the pilot can see the browsers go above it.
+  # Size memory from container_memory_working_set_bytes, which the OOM killer
+  # uses. Do not use editcheck_headless_browser_rss_bytes: it counts shared
+  # pages once per process, so it reads about 3 times too high (T432286).
+  # In a week at full traffic, some pods used 2.96Gi of the 3Gi limit.
   requests:
-    cpu: 2
+    # The busiest pod used less than 0.5 cores in a week at full traffic.
+    cpu: 1
     memory: 2Gi
   limits:
     cpu: 4
@@ -74,7 +76,7 @@ config:
 # less likely that two checks wait on one pod.
 # Each pod warms its own browsers, so report the per-pod figures.
 resources:
-  replicas: 14
+  replicas: 24
 
 monitoring:
   enabled: true
