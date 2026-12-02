@@ -495,7 +495,7 @@ llm_inference_services:
                 --exclude-tools-when-tool-choice-none
                 --default-chat-template-kwargs {"enable_thinking":false}
             - name: VLLM_ROCM_USE_AITER
-              value: "0"
+              value: "1"
             - name: TORCH_BLAS_PREFER_HIPBLASLT
               value: "1"
             - name: MAX_JOBS
