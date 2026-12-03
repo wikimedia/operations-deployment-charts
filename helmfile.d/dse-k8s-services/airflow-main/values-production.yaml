@@ -3,12 +3,13 @@ config:
     instance_name: main
     auth:
       op_ldap_role: airflow-analytics-ops
-      # Let the research instance read DAG runs on this instance, for its
-      # RestExternalTaskSensor tasks that wait on main DAGs.
+      # Let the research instance and dev environments read DAG runs on this
+      # instance, for their RestExternalTaskSensor tasks that wait on main DAGs.
       service_token:
         audience: airflow
       k8s_namespace_role_mappings:
         airflow-research: [Viewer]
+        airflow-dev: [Viewer]
     config:
       core:
         max_active_tasks_per_dag: 64
