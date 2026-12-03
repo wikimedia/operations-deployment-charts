@@ -23,7 +23,10 @@ app:
     cpu: 1
     memory: 2Gi
   limits:
-    cpu: 4
+    # The namespace quota counts limits: 90 CPU. With the 0.5 CPU of the mesh
+    # sidecar, all replicas plus the 25% rollout surge must fit in it.
+    # The highest 1m CPU of a pod in a week was 0.76 cores.
+    cpu: 2
     memory: 3Gi
   liveness_probe:
     # Does not look at the browsers. Only a wedged event loop needs a restart.
@@ -76,7 +79,7 @@ config:
 # less likely that two checks wait on one pod.
 # Each pod warms its own browsers, so report the per-pod figures.
 resources:
-  replicas: 24
+  replicas: 20
 
 monitoring:
   enabled: true
