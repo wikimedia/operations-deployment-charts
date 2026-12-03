@@ -22,6 +22,9 @@ spec:
       annotations:
         checksum/config: {{ include "config.app" . | sha256sum }}
         checksum/secrets: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{ if .Values.monitoring.enabled -}}
+        checksum/prometheus-statsd: {{ .Files.Get "config/prometheus-statsd.conf" | sha256sum }}
+        {{ end -}}
         prometheus.io/scrape_by_name: "true"
         {{- include "mesh.name.annotations" . | indent 8}}
     spec:
@@ -94,8 +97,30 @@ spec:
           volumeMounts:
             - name: config-volume
               mountPath: /etc/mobileapps
+{{- if .Values.monitoring.enabled }}
+        - name: {{ .Release.Name }}-metrics-exporter
+          image: {{ .Values.docker.registry }}/prometheus-statsd-exporter:{{ .Values.monitoring.image_version }}
+          imagePullPolicy: {{ .Values.docker.pull_policy }}
+{{- with .Values.monitoring.exporter_resources }}
+          resources:
+{{ toYaml . | indent 12 }}
+{{- end }}
+          ports:
+            - name: statsd-metrics
+              containerPort: 9102
+              protocol: TCP
+          {{- include "base.helper.restrictedSecurityContext" . | indent 10 }}
+          volumeMounts:
+            - name: {{ .Release.Name }}-metrics-exporter
+              mountPath: /etc/monitoring
+{{- end }}
         {{- include "mesh.deployment.container" . | indent 8}}
       volumes:
+        {{- if .Values.monitoring.enabled }}
+        - name: {{ .Release.Name }}-metrics-exporter
+          configMap:
+            name: {{ template "base.name.release" . }}-metrics-config
+        {{- end }}
         {{- include "mesh.deployment.volume" . | indent 8}}
         - name: config-volume
           configMap:
