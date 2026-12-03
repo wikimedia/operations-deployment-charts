@@ -32,7 +32,7 @@ app:
 
 # The httpd-cas sidecar manages CAS authentication for turnilo, redirecting to the main app when authenticated.
 auth_proxy:
-  enable: true  # Must be explicitly enabled when using auth_proxy.httpd-cas 1.0.1 or later.
+  enabled: true  # Must be explicitly enabled when using auth_proxy.httpd-cas 1.0.1 or later.
   httpd_cas:
     image: httpd-cas
     version: latest # we use latest everywhere in the defaults.
