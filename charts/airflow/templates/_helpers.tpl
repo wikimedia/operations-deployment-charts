@@ -528,7 +528,6 @@ spec:
     {{- include "base.helper.restrictedSecurityContext" .Root | indent 4 }}
 {{- end }}
 
-
 {{- define "release.name" }}
 {{- if .Values.devenv.enabled }}
 {{- template "base.name.release" . }}
@@ -537,6 +536,11 @@ spec:
 {{- end }}
 {{- end }}
 
+{{- define "devenv.namespace" }}
+{{- if .Values.devenv.enabled }}
+{{- template "base.name.release" . }}-
+{{- end }}
+{{- end }}
 
 {{- define "app.airflow.volumes" }}
 - name: {{ template "release.name" . }}-config

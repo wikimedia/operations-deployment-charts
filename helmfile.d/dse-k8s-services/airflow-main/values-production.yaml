@@ -77,7 +77,7 @@ kubernetes_pod_operator:
     # CephFS disk for the dev-metrics git commit pipeline.
     # Treated as a rebuildable cache of the collected repo clones.
     # Mounted by the DAG.
-    - claim_name: dev-metrics-git-pipeline
+    - claim_name: "{{ template \"devenv.namespace\" $ }}dev-metrics-git-pipeline"
       size: 20Gi
       storage_class: ceph-cephfs-ssd
 
