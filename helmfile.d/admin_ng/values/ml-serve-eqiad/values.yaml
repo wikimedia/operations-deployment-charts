@@ -14,3 +14,12 @@ chartVersions:
 namespaces:
   keda:
     systemNamespace: true
+  experimental:
+    resourcequota:
+      compute:
+        requests:
+          cpu: "150"
+          memory: "400Gi"
+        limits:
+          cpu: "150"
+          memory: "400Gi"
