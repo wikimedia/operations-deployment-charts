@@ -28,9 +28,11 @@ llm_inference_services:
           env:
             # vLLM finds the joint schema head from joint_head_config.json and
             # loads the model as ClefOmniForJointSchema. No extra flags.
-            # Multimodal is on: there is no --language-model-only, so image
-            # requests work (as data: URLs). Audio needs vllm[audio], which is
-            # not in this image.
+            # Text only: --language-model-only skips the image and audio
+            # encoders, so image requests do not work. With AITER on, the
+            # image encoder needs an AITER attention kernel (mha_varlen_fwd)
+            # that this image does not include. Building it at startup takes
+            # longer than the startup probe allows.
             # --logprobs-mode has no effect on this model. Prefix caching is
             # on by default.
             - name: VLLM_ADDITIONAL_ARGS
@@ -41,6 +43,7 @@ llm_inference_services:
                 --max-num-batched-tokens 8192
                 --block-size 64
                 --attention-backend TRITON_ATTN
+                --language-model-only
             - name: VLLM_ROCM_USE_AITER
               value: "1"
             - name: TORCH_BLAS_PREFER_HIPBLASLT
