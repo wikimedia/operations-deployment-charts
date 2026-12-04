@@ -42,7 +42,7 @@ llm_inference_services:
                 --block-size 64
                 --attention-backend TRITON_ATTN
             - name: VLLM_ROCM_USE_AITER
-              value: "0"
+              value: "1"
             - name: TORCH_BLAS_PREFER_HIPBLASLT
               value: "1"
             - name: MAX_JOBS
