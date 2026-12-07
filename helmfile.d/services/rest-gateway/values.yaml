@@ -1133,10 +1133,6 @@ main_app:
           in: '/+service/lw/inference/(v1/models/revertrisk-([\w-]+):predict(.*))'
           out: '/\1'
           to: 'revertrisk-\2.revertrisk.wikimedia.org'
-        - name: readability
-          in: '/+service/lw/inference/(v1/models/readability:predict(.*))'
-          out: '/\1'
-          to: 'readability.readability.wikimedia.org'
         - name: langid
           in: '/+service/lw/inference/(v1/models/langid:predict(.*))'
           out: '/\1'
