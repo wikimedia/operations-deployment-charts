@@ -34,16 +34,6 @@ llm_inference_services:
             # probe allows.
             # --logprobs-mode has no effect on this model. Prefix caching is
             # on by default.
-            # Only the MoE expert weights (*mlp.experts*, about 91% of the
-            # weights) are quantized to FP8, in 128x128 blocks, when vLLM loads
-            # them. Attention, the router, embeddings, lm_head, the vision and
-            # audio encoders and the joint schema head stay BF16. This matches
-            # the published FP8 clef-omni checkpoint. The GPU weights drop from
-            # about 64 GB to about 35 GB, which leaves more memory for the KV
-            # cache. The experts run on the Triton MoE kernel. FP8 needs the
-            # MI300X (gfx942); on the MI210 (gfx90a) vLLM does not start.
-            # The JSON must not contain spaces: the chart passes
-            # VLLM_ADDITIONAL_ARGS to vllm serve unquoted.
             - name: VLLM_ADDITIONAL_ARGS
               value: >-
                 --max-model-len 65536
@@ -52,8 +42,6 @@ llm_inference_services:
                 --max-num-batched-tokens 8192
                 --block-size 64
                 --attention-backend TRITON_ATTN
-                --quantization online
-                --quantization-config {"targets":{"*mlp.experts*":"fp8_per_block"}}
             - name: VLLM_ROCM_USE_AITER
               value: "0"
             - name: TORCH_BLAS_PREFER_HIPBLASLT
