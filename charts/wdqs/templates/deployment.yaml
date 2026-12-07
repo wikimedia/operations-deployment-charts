@@ -26,6 +26,7 @@ spec:
       {{- end }}
       containers:
         {{- include "app.qlever.container" . | indent 8 }}
+        {{- include "app.consumer.container" . | indent 8 }}
         {{- include "app.health.container" . | indent 8 }}
       initContainers:
         {{- include "app.init.container" . | indent 8 }}
