@@ -108,15 +108,7 @@ health:
   requests:
     cpu: 100m
     memory: 512Mi
-  startup_probe:
-    httpGet:
-      path: /probe
-      port: 8080
-    # We allow 2h (720*10=7200s=2h) for the consumer to catch up to the current state
-    failureThreshold: 720
-    periodSeconds: 10
-    # The consumer waits 10 seconds before exposing the metrics
-    initialDelaySeconds: 10
+  startup_probe: ~
   volumeMounts:
    - name: data-dir
      mountPath: /srv/data
