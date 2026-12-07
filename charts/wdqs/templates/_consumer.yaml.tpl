@@ -1,5 +1,6 @@
 {{/* copy of generic app for the consumer */}}
 {{- define "app.consumer.container" }}
+{{- if .Values.consumer.enabled }}
 - name: {{ template "base.name.release" . }}-consumer
   image: {{ template "app.consumer._image" . }}
   imagePullPolicy: {{ .Values.docker.pull_policy }}
@@ -48,6 +49,7 @@
 {{- with .Values.consumer.volumeMounts }}
   volumeMounts:
 {{ toYaml . | indent 4 }}
+{{- end }}
 {{- end }}
 {{- end }}
 

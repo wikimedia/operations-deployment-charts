@@ -32,3 +32,11 @@ proxy:
   config:
     public:
       _JAVA_OPTIONS: "-XX:MaxRAMPercentage=55 -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=128m -XX:MaxDirectMemorySize=128m -XX:+UseG1GC"
+
+consumer:
+  enabled: true
+
+health:
+  config:
+    public:
+      HEALTH_MONITOR_UPDATE_LAG_IGNORE: false

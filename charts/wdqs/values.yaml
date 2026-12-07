@@ -82,6 +82,7 @@ reindex:
      mountPath: /srv/data
 
 consumer:
+  enabled: true
   image: repos/wikidata-platform/wdqs/wdqs-streaming-consumer
   version: latest
   config:
@@ -102,6 +103,7 @@ health:
     public:
       QUARKUS_REST_CLIENT_CONSUMER_URL: http://localhost:9101/metrics
       HEALTH_MONITOR_UPDATE_LAG_THRESHOLD: 10
+      HEALTH_MONITOR_UPDATE_LAG_IGNORE: false
       HEALTH_MONITOR_UPDATE_LAG_METRIC_NAME: wdqs_streaming_updater_update_lag_offset_Value
       HEALTH_MONITOR_INDEX_DIR: /srv/data/current
       HEALTH_MONITOR_INDEX_SPARQL_ENDPOINT: http://localhost:7001/sparql

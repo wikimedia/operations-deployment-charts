@@ -40,3 +40,11 @@ init:
   config:
     public:
       NEW_INDEX_S3_PATH: qlever-index/wikidata_main
+
+consumer:
+  enabled: false
+
+health:
+  config:
+    public:
+      HEALTH_MONITOR_UPDATE_LAG_IGNORE: true
