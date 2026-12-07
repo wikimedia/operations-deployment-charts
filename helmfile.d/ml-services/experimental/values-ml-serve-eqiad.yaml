@@ -35,6 +35,9 @@ llm_inference_services:
             # longer than the startup probe allows.
             # --logprobs-mode has no effect on this model. Prefix caching is
             # on by default.
+            # --quantization fp8 quantizes the weights to FP8 when vLLM loads
+            # them. This needs the MI300X (gfx942). On the MI210 (gfx90a), vLLM
+            # finds no FP8 kernel and does not start.
             - name: VLLM_ADDITIONAL_ARGS
               value: >-
                 --max-model-len 65536
@@ -43,9 +46,9 @@ llm_inference_services:
                 --max-num-batched-tokens 8192
                 --block-size 64
                 --attention-backend TRITON_ATTN
-                --language-model-only
+                --quantization fp8
             - name: VLLM_ROCM_USE_AITER
-              value: "1"
+              value: "0"
             - name: TORCH_BLAS_PREFER_HIPBLASLT
               value: "1"
             - name: MAX_JOBS
