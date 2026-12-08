@@ -89,7 +89,12 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    - ports:
+    - from:
+      - podSelector:
+          matchLabels:
+            app: {{ template "base.name.chart" . }}
+            release: {{ .Release.Name }}
+      ports:
       - port: {{ $.Values.localmemcached.port }}
         protocol: TCP
 {{- end }}
