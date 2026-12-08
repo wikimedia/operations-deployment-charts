@@ -14,7 +14,7 @@ helmDefaults:
 environments:
   dse-k8s-eqiad:
     values:
-      - releases: [staging]
+      - releases: [production]
       - "/etc/helmfile-defaults/clusterinfo-{{ .Environment.Name }}.yaml"
     missingFileHandler: Warn
 
@@ -40,7 +40,7 @@ hooks:
       ]
 
 releases:
-  - name: staging
+  - name: production
     chart: wmf-stable/eventstreams
     namespace: eventstreams-internal
     missingFileHandler: Warn
