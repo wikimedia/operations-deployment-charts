@@ -11,6 +11,15 @@ common_images:
     version: 2024-08-22-120740-071bae0306d1f9ab8addd0630ca1ae6bb216a122@sha256:5a48a0fa4d9fe6ac95023b36da50a10677c8ca1857994d69e878263574702a2a
 
 
+config:
+  superset:
+    # Keep filter state and explore form data in the metadata database
+    # (Superset's default backend for these two caches).
+    filter_state_cache_config:
+      cache_type: SupersetMetastoreCache
+    explore_form_data_cache_config:
+      cache_type: SupersetMetastoreCache
+
 _dbstore_egress_ports: &dbstore_egress_ports
   ports:
   - port: 3320
