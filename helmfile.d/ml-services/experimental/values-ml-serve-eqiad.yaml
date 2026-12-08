@@ -34,22 +34,11 @@ llm_inference_services:
             # probe allows.
             # --logprobs-mode has no effect on this model. Prefix caching is
             # on by default.
-            # --max-num-batched-tokens 16384 processes a 60k prompt in 4 chunks
-            # instead of 8. --long-prefill-token-threshold 4096 caps a long
-            # prompt at 4096 tokens of each step while other requests are
-            # waiting, so short requests do not queue behind it. The cap does
-            # not apply when the long prompt runs alone.
-            # ROCM_ATTN is on trial against TRITON_ATTN for long prompts.
-            # Only the MoE expert weights (*mlp.experts*, about 91% of the
-            # weights) are quantized to FP8, in 128x128 blocks, when vLLM loads
-            # them. Attention, the router, embeddings, lm_head, the vision and
-            # audio encoders and the joint schema head stay BF16. This matches
-            # the published FP8 clef-omni checkpoint. The GPU weights drop from
-            # about 64 GB to about 35 GB, which leaves more memory for the KV
-            # cache. The experts run on the Triton MoE kernel. FP8 needs the
-            # MI300X (gfx942); on the MI210 (gfx90a) vLLM does not start.
-            # The JSON must not contain spaces: the chart passes
-            # VLLM_ADDITIONAL_ARGS to vllm serve unquoted.
+            # --max-num-batched-tokens 16384 lets one step hold more tokens.
+            # --long-prefill-token-threshold 4096 caps a long prompt at 4096
+            # tokens of each step, so short requests do not queue behind it.
+            # This run keeps TRITON_ATTN to find how much of the ROCM_ATTN gain
+            # comes from these two flags. The weights stay BF16.
             - name: VLLM_ADDITIONAL_ARGS
               value: >-
                 --max-model-len 65536
@@ -58,9 +47,7 @@ llm_inference_services:
                 --max-num-batched-tokens 16384
                 --long-prefill-token-threshold 4096
                 --block-size 64
-                --attention-backend ROCM_ATTN
-                --quantization online
-                --quantization-config {"targets":{"*mlp.experts*":"fp8_per_block"}}
+                --attention-backend TRITON_ATTN
             - name: VLLM_ROCM_USE_AITER
               value: "0"
             - name: TORCH_BLAS_PREFER_HIPBLASLT
