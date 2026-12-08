@@ -21,6 +21,13 @@ main_app:
       api: https://www.googleapis.com/language/translate/v2
       #key:
       languages: config/Google.yaml
+      llm:
+        model: projects/1049775752674/locations/global/models/general/translation-llm
+        languages:
+          - ml
+          - hi
+          - ta
+          - gu
     LingoCloud:
       account: wikimedia
       api: https://api.interpreter.caiyunai.com/v1
