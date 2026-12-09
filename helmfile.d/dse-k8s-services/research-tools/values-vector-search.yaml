@@ -52,6 +52,7 @@ external_services:
 auth_proxy:
   httpd_cas:
     version: 2.4.67-1
+    root: &http_prefix /vector-search
     site:
       server_name: research-tools.wikimedia.org
       cas_root_proxied_as: https://research-tools.wikimedia.org
@@ -63,3 +64,12 @@ ingress:
     default: research-tools
     extraFQDNs:
     - research-tools.wikimedia.org
+  httproutes:
+    - match:
+      - uri:
+          prefix: *http_prefix
+      route:
+      - destination:
+          host: research-tools-vector-search-tls-service.research.svc.cluster.local
+          port:
+            number: 8443
