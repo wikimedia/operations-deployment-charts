@@ -89,9 +89,10 @@ health:
     memory: 1Gi
 
 proxy:
-  version: v1.0.2
+  version: v1.1.0
   config:
     public:
+      _JAVA_OPTIONS: "-XX:MaxRAMPercentage=55 -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=128m -XX:MaxDirectMemorySize=128m -XX:+UseG1GC"
       QUARKUS_REST_CLIENT_EVENTGATE_ENDPOINT_URL: http://localhost:6004
       QUERY_REWRITER_FEDERATION_ALLOWLIST_PATH: https://gitlab.discovery.wmnet:8443/repos/wikidata-platform/wdqs/wdqs-federation-allowlist/-/raw/v0.4/allowlist.json
       QUERY_REWRITER_LABEL_SERVICE_ENABLED: true

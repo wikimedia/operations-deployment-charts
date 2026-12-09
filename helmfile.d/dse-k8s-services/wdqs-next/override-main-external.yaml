@@ -27,9 +27,4 @@ qlever:
       # Limit the thread count on index rebuilds (see https://github.com/ad-freiburg/qlever/commit/66eae3d62e8b9573b70f76ffd42eaceb5bc8779d)
       QLEVER_INDEX_REBUILD_MAX_PERMUTATION_PAIRS: 1
 
-proxy:
-  version: v1.1.0
-  config:
-    public:
-      _JAVA_OPTIONS: "-XX:MaxRAMPercentage=55 -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=128m -XX:MaxDirectMemorySize=128m -XX:+UseG1GC"
 
