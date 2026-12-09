@@ -92,7 +92,7 @@ data:
             </Files>
         </Directory>
 
-        <Location />
+        <Location {{$.Values.auth_proxy.httpd_cas.root | default ""}}/>
               AuthType CAS
               CASAuthNHeader CAS-User
               CASScope /
@@ -112,8 +112,8 @@ data:
         LogLevel warn
 
         ProxyPass /health_check !
-        ProxyPass / http://localhost:{{$.Values.auth_proxy.httpd_cas.target_port}}/
-        ProxyPassReverse / http://localhost:{{$.Values.auth_proxy.httpd_cas.target_port}}/
+        ProxyPass {{$.Values.auth_proxy.httpd_cas.root | default ""}}/ http://localhost:{{$.Values.auth_proxy.httpd_cas.target_port}}/
+        ProxyPassReverse {{$.Values.auth_proxy.httpd_cas.root | default ""}}/ http://localhost:{{$.Values.auth_proxy.httpd_cas.target_port}}/
     </VirtualHost>
 ---
 apiVersion: v1
