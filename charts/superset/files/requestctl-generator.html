@@ -59,7 +59,7 @@
         if (query) {
           url = `/api/v1/dashboard/permalink/${query}`;
         } else {
-          fetchError("The <p class=\"mono\">?q=IDENTIFIER</p> URI query is mandatory.");
+          fetchError("The ?q=IDENTIFIER URI query is mandatory.");
           return;
         }
 
@@ -83,7 +83,8 @@
       }
 
       function fetchError(message) {
-        resultsDiv.innerHTML = message;
+        // The message can hold the q parameter of the URL: show it as text, never as HTML.
+        resultsDiv.textContent = message;
         resultsDiv.style.setProperty('color', 'red');
       }
 
@@ -102,6 +103,13 @@
           }
         });
         return filtersData;
+      }
+
+      function escapeHtml(value) {
+        // Encode a value that comes from the permalink before it goes into innerHTML.
+        const div = document.createElement("div");
+        div.textContent = String(value);
+        return div.innerHTML;
       }
 
       function escapeRegExp(string) {
@@ -261,7 +269,7 @@
         div.className = "title";
         title = `&#9679; ${title}`;
         if (path) {
-          title += " to use/create in <p class=\"mono\">/srv/private/requestctl/" + path + "</p>";
+          title += " to use/create in <p class=\"mono\">/srv/private/requestctl/" + escapeHtml(path) + "</p>";
           if (!path.endsWith(".yaml")) {
             title += ", one file for each block.";
           }
@@ -278,7 +286,7 @@
         if (convert) {
           div.innerHTML = convertData(data);
         } else {
-          div.innerHTML = data;
+          div.innerHTML = escapeHtml(data);
         }
         resultsDiv.appendChild(div);
       }
@@ -288,9 +296,9 @@
         let output = "";
         Object.entries(data).forEach(([key, value]) => {
           if (key == "__index") {
-            output += `# NAME${value}<br\>`;
+            output += `# NAME${escapeHtml(value)}<br\>`;
           } else {
-            output += `${key}: ${value}<br/>`;
+            output += `${escapeHtml(key)}: ${escapeHtml(value)}<br/>`;
           }
         });
         return output;
