@@ -33,8 +33,8 @@ resources:
 app:
   image: wikimedia/research-recommendation-api
   version: "2026-12-07-081244-production"
-  # override entrypoint defined in the docker image with k8s command and args
-  command: [ "./entrypoint.sh" ]
+  # entrypoint, not overriding after 2026-12-07-081244-production
+  command: [ "gunicorn" ]
   limits:
     cpu: 2
     memory: 2Gi

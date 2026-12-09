@@ -38,7 +38,7 @@ resources:
 app:
   image: wikimedia/research-recommendation-api
   version: "2026-12-07-081244-production"
-  command: [ "./entrypoint.sh" ]
+  command: [ "gunicorn" ]
   limits:
     cpu: 2
     memory: 2Gi
