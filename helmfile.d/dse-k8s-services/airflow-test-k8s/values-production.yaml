@@ -35,3 +35,8 @@ ingress:
     default: "airflow-test-k8s"
     extraFQDNs:
     - airflow-test-k8s.wikimedia.org
+
+worker:
+  proxy:
+    urldownloader:
+      enabled: true
