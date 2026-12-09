@@ -41,8 +41,9 @@ llm_inference_services:
             # image encoder off it: its mha_varlen_fwd kernel is not in this
             # image and building it at startup takes longer than the startup
             # probe allows.
-            # To test whether ROCM_ATTN causes the tok/s drop, run the same
-            # config with --attention-backend ROCM_AITER_UNIFIED_ATTN.
+            # With ROCM_ATTN, this config reached 14.6K tok/s at 1 user and
+            # 9.1K at 15 users. ROCM_AITER_UNIFIED_ATTN runs all the tokens of
+            # a step in one kernel, to test whether ROCM_ATTN causes the drop.
             - name: VLLM_ADDITIONAL_ARGS
               value: >-
                 --max-model-len 65536
@@ -51,7 +52,7 @@ llm_inference_services:
                 --max-num-batched-tokens 32768
                 --long-prefill-token-threshold 10240
                 --block-size 64
-                --attention-backend ROCM_ATTN
+                --attention-backend ROCM_AITER_UNIFIED_ATTN
                 --mm-encoder-attn-backend TORCH_SDPA
                 --async-scheduling
             - name: VLLM_ROCM_USE_AITER
