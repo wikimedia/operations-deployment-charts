@@ -2202,6 +2202,10 @@ config:
             title: X-Analytics requestctl actions
             formula: $requestctl
 
+          - name: esi_includes
+            title: X-Analytics ESI includes
+            formula: $esi_includes
+
           - name: x_is_browser_num
             title: X-Is-Browser score (NUM)
             # X-I-B is a string in Druid, but we wish to interpret it as a number in Turnilo for purposes like sorting.
