@@ -27,10 +27,12 @@ llm_inference_services:
               amd.com/gpu: "1"
           env:
             # Changes against llm-clef-omni, all in one run:
-            # --max-num-batched-tokens 32768 puts more tokens in each step, so
-            # the MoE GEMMs get bigger batches.
+            # --max-num-batched-tokens 65536 puts more tokens in each step, so
+            # the MoE GEMMs get bigger batches. At 20 users, about 110K tokens
+            # wait, so steps of 32768 tokens are always full.
             # --long-prefill-token-threshold 10240 prefills wiki-eval inputs
-            # (2k-10k tokens) in one step instead of several chunks.
+            # (2k-10k tokens) in one step instead of several chunks. It also
+            # stops one long prompt from filling a full step.
             # --max-num-seqs 32: the 15-user runs were close to 16. The KV
             # cache peaked at about 20%, so this costs no memory.
             # --async-scheduling prepares the next step on the CPU while the
@@ -42,19 +44,32 @@ llm_inference_services:
             # image and building it at startup takes longer than the startup
             # probe allows.
             # With ROCM_ATTN, this config reached 14.6K tok/s at 1 user and
-            # 9.1K at 15 users. ROCM_AITER_UNIFIED_ATTN runs all the tokens of
-            # a step in one kernel, to test whether ROCM_ATTN causes the drop.
+            # 9.1K at 15 users. With ROCM_AITER_UNIFIED_ATTN and 32768 batched
+            # tokens, it reached 14.6K at 1 user, 17.1K at 5 users and 18.9K
+            # at 20 users (short, 2k, 8k and 20k inputs).
+            # Only the MoE expert weights (*mlp.experts*) are quantized to FP8,
+            # in 128x128 blocks, when vLLM loads them. With ROCM_ATTN and AITER
+            # off, the experts ran on the Triton MoE kernel and FP8 gave no
+            # speed gain. With AITER on, they run on the AITER fused MoE
+            # kernel. FP8 needs the MI300X (gfx942). The JSON must not contain
+            # spaces: the chart passes VLLM_ADDITIONAL_ARGS to vllm serve
+            # unquoted.
+            # Prefix caching is off. Each load test input starts with a unique
+            # line, so the cache never hits.
             - name: VLLM_ADDITIONAL_ARGS
               value: >-
                 --max-model-len 65536
                 --gpu-memory-utilization 0.9
                 --max-num-seqs 32
-                --max-num-batched-tokens 32768
+                --max-num-batched-tokens 65536
                 --long-prefill-token-threshold 10240
                 --block-size 64
                 --attention-backend ROCM_AITER_UNIFIED_ATTN
                 --mm-encoder-attn-backend TORCH_SDPA
                 --async-scheduling
+                --no-enable-prefix-caching
+                --quantization online
+                --quantization-config {"targets":{"*mlp.experts*":"fp8_per_block"}}
             - name: VLLM_ROCM_USE_AITER
               value: "1"
             - name: VLLM_ROCM_USE_AITER_MHA
