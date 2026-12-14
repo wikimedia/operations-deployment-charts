@@ -14,17 +14,25 @@ debug:
   ports: []
 
 cronjobs:
-  sbom-scan-hourly:
+  sbom-scan-daily:
     schedule: '@daily'
-    name: sbom-scan-hourly
+    name: sbom-scan-daily
     enabled: true
-    image_versioned: "repos/sre/sbom-scanner:2026-12-09-222027"
-    args:
-    - debmonitor
+    image_versioned: "repos/sre/sbom-scanner:2026-12-16-165851"
+    command:
+    - poetry
+    - run
+    - python
+    - '-m'
+    - sbom_scanner
+    - --rewrite-public
+    - --registries=docker-registry.discovery.wmnet
+    - --log-level=info
     - --push-gateway-url=http://prometheus-pushgateway.discovery.wmnet
+    - debmonitor
     - --cert=/etc/debmonitor/ssl/tls.crt
     - --key=/etc/debmonitor/ssl/tls.key
-    - --ca-file=/etc/debmonitor/ca.crt
+    - --ca-file=/etc/debmonitor/ssl/ca.crt
     concurrency: Replace
     resources:
       requests:
@@ -38,7 +46,8 @@ cronjobs:
       readOnly: true
       mountPath: "/etc/debmonitor/ssl"
 config:
-  public: {}
+  public:
+    REQUESTS_CA_BUNDLE: "/etc/ssl/certs/wmf-ca-certificates.crt"
   private: {}
 
 docker:
@@ -50,3 +59,11 @@ resources:
 monitoring:
   # If enabled is true, monitoring annotations will be added to the deployment.
   enabled: false
+
+networkpolicy:
+  egress:
+    enabled: false
+
+external_services:
+  debmonitor: [debmonitor]
+  docker-registry: [codfw, eqiad]

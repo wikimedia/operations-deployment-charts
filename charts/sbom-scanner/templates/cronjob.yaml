@@ -31,6 +31,5 @@ spec:
           - name: debmonitor-creds
             secret:
               secretName: {{ include "base.meta.name" (dict "Root" $root "Name" "debmonitor-access-certs") }}
-          serviceAccount: .Values.service_account
 {{- end }}
 {{- end }}

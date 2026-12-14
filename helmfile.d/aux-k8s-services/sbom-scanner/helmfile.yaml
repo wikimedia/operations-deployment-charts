@@ -44,6 +44,7 @@ templates:
       - "/etc/helmfile-defaults/general-{{ .Environment.Name }}.yaml" # general default values, controlled by SRE
       - "values.yaml" # non-env-specific values, in this repository
       - "/etc/helmfile-defaults/private/aux-k8s_services/sbom-scanner/{{ .Environment.Name }}.yaml" # prod-specific secrets, controlled by SRE
+      - "values-{{ .Environment.Name}}.yaml"
 
 hooks:
   - events: ["prepare"]

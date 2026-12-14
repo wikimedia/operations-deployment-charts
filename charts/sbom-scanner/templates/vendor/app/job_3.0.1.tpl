@@ -36,8 +36,8 @@ activeDeadlineSeconds: {{ .activeDeadlineSeconds }}
         name: {{ template "base.name.release" $root }}-secret-config
         key: {{ $k }}
   {{- end }}
-  args:
-{{ toYaml .Job.args | indent 4 }}
+  command:
+{{ toYaml .Job.command | indent 4 }}
   {{- if .Job.resources }}
   {{- include "base.helper.resources" .Job.resources | indent 2 }}
   {{- else }}
