@@ -47,15 +47,13 @@ llm_inference_services:
             # 9.1K at 15 users. With ROCM_AITER_UNIFIED_ATTN and 32768 batched
             # tokens, it reached 14.6K at 1 user, 17.1K at 5 users and 18.9K
             # at 20 users (short, 2k, 8k and 20k inputs).
-            # Only the MoE expert weights (*mlp.experts*) are quantized to FP8,
-            # in 128x128 blocks, when vLLM loads them. With ROCM_ATTN and AITER
-            # off, the experts ran on the Triton MoE kernel and FP8 gave no
-            # speed gain. With AITER on, they run on the AITER fused MoE
-            # kernel. FP8 needs the MI300X (gfx942). The JSON must not contain
-            # spaces: the chart passes VLLM_ADDITIONAL_ARGS to vllm serve
-            # unquoted.
-            # Prefix caching is off. Each load test input starts with a unique
-            # line, so the cache never hits.
+            # With FP8 MoE experts (--quantization online, *mlp.experts*,
+            # fp8_per_block) and 65536 batched tokens, it reached 18.8K at
+            # 1 user, 20.8K at 5 users and 19.8K at 20 users. The weights stay
+            # BF16 here, so that the attention backends are compared alone.
+            # vLLM already turns off prefix caching for this model, so
+            # --no-enable-prefix-caching is not necessary.
+            # clef-omni2 is the same as clef-omni, but it uses TRITON_ATTN.
             - name: VLLM_ADDITIONAL_ARGS
               value: >-
                 --max-model-len 65536
@@ -67,9 +65,6 @@ llm_inference_services:
                 --attention-backend ROCM_AITER_UNIFIED_ATTN
                 --mm-encoder-attn-backend TORCH_SDPA
                 --async-scheduling
-                --no-enable-prefix-caching
-                --quantization online
-                --quantization-config {"targets":{"*mlp.experts*":"fp8_per_block"}}
             - name: VLLM_ROCM_USE_AITER
               value: "1"
             - name: VLLM_ROCM_USE_AITER_MHA
@@ -134,16 +129,13 @@ llm_inference_services:
             # 9.1K at 15 users. With ROCM_AITER_UNIFIED_ATTN and 32768 batched
             # tokens, it reached 14.6K at 1 user, 17.1K at 5 users and 18.9K
             # at 20 users (short, 2k, 8k and 20k inputs).
-            # Only the MoE expert weights (*mlp.experts*) are quantized to FP8,
-            # in 128x128 blocks, when vLLM loads them. With ROCM_ATTN and AITER
-            # off, the experts ran on the Triton MoE kernel and FP8 gave no
-            # speed gain. With AITER on, they run on the AITER fused MoE
-            # kernel. FP8 needs the MI300X (gfx942). The JSON must not contain
-            # spaces: the chart passes VLLM_ADDITIONAL_ARGS to vllm serve
-            # unquoted.
-            # clef-omni2 is the same as clef-omni, but prefix caching keeps
-            # the vLLM default. This tests whether vLLM already turns off
-            # prefix caching for this pooling model.
+            # With FP8 MoE experts (--quantization online, *mlp.experts*,
+            # fp8_per_block) and 65536 batched tokens, it reached 18.8K at
+            # 1 user, 20.8K at 5 users and 19.8K at 20 users. The weights stay
+            # BF16 here, so that the attention backends are compared alone.
+            # vLLM already turns off prefix caching for this model, so
+            # --no-enable-prefix-caching is not necessary.
+            # clef-omni2 is the same as clef-omni, but it uses TRITON_ATTN.
             - name: VLLM_ADDITIONAL_ARGS
               value: >-
                 --max-model-len 65536
@@ -152,11 +144,9 @@ llm_inference_services:
                 --max-num-batched-tokens 65536
                 --long-prefill-token-threshold 10240
                 --block-size 64
-                --attention-backend ROCM_AITER_UNIFIED_ATTN
+                --attention-backend TRITON_ATTN
                 --mm-encoder-attn-backend TORCH_SDPA
                 --async-scheduling
-                --quantization online
-                --quantization-config {"targets":{"*mlp.experts*":"fp8_per_block"}}
             - name: VLLM_ROCM_USE_AITER
               value: "1"
             - name: VLLM_ROCM_USE_AITER_MHA
