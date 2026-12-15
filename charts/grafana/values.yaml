@@ -10,8 +10,8 @@ app:
   # Example:
   # command: ["node"]
   # args: ["bin/server.js", "--param1", "arg1"]
-  command: []
-  args: ["server"]
+  command: ["/usr/share/grafana/bin/grafana"]
+  args: ["server", "--homepath=/usr/share/grafana"]
   requests:
     cpu: 100m
     memory: 256Mi
