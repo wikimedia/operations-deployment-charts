@@ -206,6 +206,10 @@ namespaces:
     deployClusterRole: deploy-airflow
     tlsExtraSANs:
     - airflow-wmde.wikimedia.org
+  airflow-wme:
+    deployClusterRole: deploy-airflow
+    tlsExtraSANs:
+    - airflow-wme.wikimedia.org
   # These are the Spark namespaces of the teams that have an Airflow instance.
   # The name of each namespace is the name of the system user of the team.
   # The S3 role of the team trusts the spark service account in the namespace.
@@ -251,6 +255,11 @@ namespaces:
       <<: *analytics-pss-labels
       istio-injection: disabled
   analytics-wmde:
+    deployClusterRole: deploy-spark-support
+    labels:
+      <<: *analytics-pss-labels
+      istio-injection: disabled
+  analytics-wme:
     deployClusterRole: deploy-spark-support
     labels:
       <<: *analytics-pss-labels
