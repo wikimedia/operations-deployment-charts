@@ -3,7 +3,7 @@ inference_services:
   cope-b-a4b:
     predictor:
       image: "machinelearning-liftwing-inference-services-policy-violation-cope-b-a4b"
-      image_version: "2026-11-13-193507-publish"
+      image_version: "2026-12-15-133046-publish"
       custom_env:
         - name: MODEL_NAME
           value: "cope-b-a4b"
@@ -17,6 +17,10 @@ inference_services:
           value: "bfloat16"
         - name: MAX_MODEL_LEN
           value: 16384
+        - name: MAX_NUM_BATCHED_TOKENS
+          value: 16384
+        - name: MAX_NUM_SEQS
+          value: 1024
       container:
         resources:
           limits:
