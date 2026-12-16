@@ -428,6 +428,14 @@ route:
   {{- if .Values.mesh.idle_upstream_timeout | default false }}
   idle_timeout: {{ .Values.mesh.idle_upstream_timeout }}
   {{- end }}
+  {{- /*
+   Ends a stream this long after it started, however active it is.
+   https://www.envoyproxy.io/docs/envoy/latest/faq/configuration/timeouts#stream-timeouts
+  */}}
+  {{- if .Values.mesh.max_stream_duration | default false }}
+  max_stream_duration:
+    max_stream_duration: {{ .Values.mesh.max_stream_duration }}
+  {{- end }}
   {{- if .Values.mesh.upstream_retry_policy }}
   retry_policy:
   {{- range $k, $v :=  .Values.mesh.upstream_retry_policy }}

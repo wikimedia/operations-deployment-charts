@@ -1,3 +1,8 @@
+## configuration 1.16.1
+
+- Add mesh.max_stream_duration, setting route-level `max_stream_duration` on the
+  TLS terminator.
+
 ## all 1.0.0
 
 - Create meta-module that brings in all mesh submodules

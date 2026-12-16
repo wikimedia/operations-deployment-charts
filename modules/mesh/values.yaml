@@ -53,6 +53,10 @@ mesh:
   upstream_timeout: "60s"
   # Timeout for an idle upstream connection; unset defers to Envoy's 5-minute default.
   idle_upstream_timeout: ~
+  # Timeout of a request that streams its response back to client.
+  # See T438488 and
+  # https://www.envoyproxy.io/docs/envoy/latest/faq/configuration/timeouts#stream-timeouts
+  max_stream_duration: ~
   # Enabling telemetry, telemetry port.
   telemetry:
     enabled: true
