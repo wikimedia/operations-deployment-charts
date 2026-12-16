@@ -21,7 +21,8 @@ app:
         ssl_ca_bundle_path: /etc/ssl/certs/ca-certificates.crt
         request_timeout: 65
         # 56MB ~ compressed with Snappy should be less than 20MB.
-        max_content_size: 58720256
+        # Changed to 20MB temporary as there was an incident where a message compressed was larger than 20MB
+        max_content_size: 20971520
 
       stream_manager:
         # Use synchronous processing. MW HTML API is high latency,
