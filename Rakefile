@@ -393,7 +393,7 @@ task :refresh_fixtures do
   service_proxy = {}
   URI.open(LISTENERS_DEFINITIONS_URL, OPEN_URI_OPTIONS) do |res|
     decoded = Base64.decode64(res.read)
-    hiera = YAML.safe_load(decoded)
+    hiera = YAML.safe_load(decoded, aliases: true)
     # We don't really need an upstream to be accurate here.
     upstream_mock = {
       'ips' => ['127.0.0.1/32', '169.254.0.1/32'],
