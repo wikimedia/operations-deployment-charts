@@ -25,6 +25,11 @@ app:
       output-event-stream: pageview.v1
       output-schema-version: 1.0.0
 
+      # kafka-clients 3.x defaults to linger.ms=0.
+      # this improves CPU usage and compression rate.
+      kafka-sink-config.linger.ms: 500
+      kafka-sink-config.batch.size: 65536
+
       # NOTE: kafka-bootstrap-servers, kafka-consumer-group-id, and output-topic
       #       must be configured in release / cluster specific values files.
 
