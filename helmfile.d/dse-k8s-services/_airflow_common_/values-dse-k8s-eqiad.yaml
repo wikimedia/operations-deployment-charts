@@ -27,6 +27,10 @@ config:
         min_file_process_interval: 300
       smtp:
         smtp_host: mx-out1001.wikimedia.org
+      webserver:
+        expose_config: false
+        expose_hostname: false
+        expose_stacktrace: false
     local_settings:
       xcom_sidecar:
         tag: '20250601' # This is a bookworm image build date
