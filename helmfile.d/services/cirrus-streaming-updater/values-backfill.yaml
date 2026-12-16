@@ -5,6 +5,9 @@ app:
   taskManager:
     # Can be tuned along with fetch-queue-capacity to control throughput
     replicas: 2
+  flinkConfiguration:
+    kubernetes.operator.periodic.savepoint.interval: "0"
+    execution.checkpointing.num-retained: "1"
   config_files:
     app.config.yaml:
       # These should be set when submitting the job via command line,

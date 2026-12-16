@@ -25,7 +25,7 @@ app:
     # Swift and Zookeeper specific configs (paths), should be defined
     # in each cluster's  helmfile.
     state.backend.type: hashmap
-    execution.checkpointing.num-retained: "10"
+    execution.checkpointing.num-retained: "2"
     # Enable automatic restarts
     restart-strategy.type: exponential-delay
     restart-strategy.exponential-delay.initial-backoff: "10 s"
@@ -33,18 +33,14 @@ app:
     restart-strategy.exponential-delay.backoff-multiplier: "2.0"
     restart-strategy.exponential-delay.reset-backoff-threshold: "10 min"
     restart-strategy.exponential-delay.jitter-factor: "0.1"
-    # When HA is disabled we need to set an interval in order to trigger checkpointing.
-    # TODO: after gaining some operational experience, set this value to something
-    # meaningful. Given the small size of kafka offsets (KBs), 10 seconds seems a reasonable
-    # default.
-    execution.checkpointing.interval: "10000" # 10 seconds.
+    execution.checkpointing.interval: "30000" # 30 seconds.
     # Have flink-operator periodic savepoints for handling job restarts and upgrades.
-    kubernetes.operator.periodic.savepoint.interval: 5m
+    kubernetes.operator.periodic.savepoint.interval: 30m
     # Keep the last 24 hours of savepoints.  Savepoint cleanup happens
     # only when the job is running, so if the job is offline e.g. over a weekend,
     # we won't going to lose the latest savepoint.
     kubernetes.operator.savepoint.history.max.age: 24h
-    kubernetes.operator.savepoint.history.max.count: "10"
+    kubernetes.operator.savepoint.history.max.count: "5"
     kubernetes.operator.savepoint.dispose-on-delete: "true"
     # Increase from default 5s to 30s, we've (esp. codfw) having troubles with repeated timeout failures
     # and since these are during writes they are not generally retried and thus causes the job to restart
