@@ -40,6 +40,9 @@ config:
     TTS_GEN_DEFAULT_VOICE: "af_heart"
     TTS_GEN_DEFAULT_LANG: "en-us"
     TTS_GEN_NORM_RULESET: "2026.12.10"
+    # Spoken-text cache: each section's normalized text, kept on local disk
+    # and shared by every process in the pod (T449499). 0 MB turns it off.
+    TTS_GEN_TEXT_CACHE_MB: "256"
     # Transcode: Opus tuned for speech intelligibility at low bitrate
     TTS_GEN_OPUS_BITRATE: "32k"
     TTS_GEN_OPUS_APPLICATION: "voip"
@@ -63,7 +66,7 @@ resources:
 
 app:
   image: wikimedia/machinelearning-liftwing-inference-services-tts-section-generator
-  version: "2026-12-17-094742-publish"
+  version: "2026-12-17-153458-publish"
   port: 8080
   limits:
     cpu: 2
