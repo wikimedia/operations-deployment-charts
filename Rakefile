@@ -40,6 +40,30 @@ OPEN_URI_OPTIONS = {
   'User-Agent' => 'wmf-deployment-charts-ci/1.0 (https://gerrit.wikimedia.org/g/operations/deployment-charts/)'
 }.freeze
 
+# T437524: At the bottom of the CI output, if anything failed, print a message from serviceops
+# soliciting feedback on how the output itself could be improved. Remove after March 2027.
+at_exit do
+  if $!.is_a?(SystemExit)
+    # If we're exiting early, with a non-zero status, CI failed.
+    failed = !($!.success?)
+  else
+    # If we're crashing because of some other exception, CI failed. If we're exiting normally, it
+    # succeeded.
+    failed = !($!.nil?)
+  end
+
+  if failed
+    puts ""
+    puts "┌──────────────────────────────────────────────────────────────────────────────┐"
+    puts "│ Q3 2027: Service Ops is soliciting feedback about unhelpful or confusing CI  │"
+    puts "│ output in the deployment-charts repo. If CI failed and you couldn't tell     │"
+    puts "│ what was wrong, tell us about it: https://phabricator.wikimedia.org/T437524  │"
+    puts "│                                                                              │"
+    puts "│                                                                      Thanks! │"
+    puts "└──────────────────────────────────────────────────────────────────────────────┘"
+  end
+end
+
 ## RAKE TASKS
 
 desc 'Checks dependencies'
