@@ -1,23 +1,25 @@
-import airflow
+import logging
 from typing import Optional
 
-from airflow.providers.fab.auth_manager.security_manager.override import \
-    FabAirflowSecurityManagerOverride
+import airflow
+from airflow.providers.fab.auth_manager.security_manager.override import (
+    FabAirflowSecurityManagerOverride,
+)
+from flask_appbuilder.const import AUTH_OAUTH
+
+log = logging.getLogger(__name__)
 
 IS_AIRFLOW_V3 = airflow.__version__.startswith("3.")
 
 if IS_AIRFLOW_V3:
     import jwt
-    import logging
-
-    from airflow.providers.fab.auth_manager.views.auth_oauth import \
-        CustomAuthOAuthView as AirflowCustomAuthOAuthView
+    from airflow.providers.fab.auth_manager.views.auth_oauth import (
+        CustomAuthOAuthView as AirflowCustomAuthOAuthView,
+    )
     from flask import flash, g, redirect, request, session, url_for
     from flask_appbuilder import expose
     from flask_appbuilder._compat import as_unicode
     from flask_appbuilder.security.utils import generate_random_string
-
-    log = logging.getLogger(__name__)
 
     class CustomAuthOAuthView(AirflowCustomAuthOAuthView):
         @expose("/login/")
@@ -102,6 +104,16 @@ class CustomSecurityManager(FabAirflowSecurityManagerOverride):
                 "role_keys": role_keys,
             }
             return userinfo
+
+    def auth_user_db(self, username, *args, **kwargs):
+        if self.auth_type == AUTH_OAUTH:
+            # we do not use password authentication when deploying OAuth,
+            # refusing passwords
+            log.warn("User %s tried password authentication", username)
+            # we can optionally try to find user and update counters
+            # self.update_user_auth_stat(user, False)
+            return None
+        return super().auth_user_db(username, *args, **kwargs)
 
 
 SECURITY_MANAGER_CLASS = CustomSecurityManager
