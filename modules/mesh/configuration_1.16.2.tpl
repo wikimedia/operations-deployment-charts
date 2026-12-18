@@ -147,15 +147,54 @@ overload_manager:
       typed_config:
         '@type': type.googleapis.com/envoy.extensions.resource_monitors.downstream_connections.v3.DownstreamConnectionsConfig
         max_active_downstream_connections: 50000
+{{- if (.Values.mesh.sophroid | default dict).enabled }}
 static_resources:
   clusters:
-  {{- if .Values.mesh.public_port -}}
-  {{- include "mesh.configuration._local_cluster" . | indent 2 }}
-  {{- end -}}
-  {{- if (.Values.mesh.tracing | default dict).enabled }}
-  {{- include "mesh.configuration._tracing_cluster" . | indent 2}}
-  {{- end -}}
-  {{- include "mesh.configuration._admin_cluster" . | indent 2 }}
+  {{- include "mesh.configuration._static_clusters" .  }}
+  - connect_timeout: 1s
+    type: STRICT_DNS
+    load_assignment:
+      cluster_name: xds_cluster
+      endpoints:
+        - lb_endpoints:
+            - endpoint:
+                address:
+                  socket_address:
+                    address: sophroid.discovery.wmnet
+                    port_value: 4252
+    http2_protocol_options: {}
+    name: xds_cluster
+  listeners:
+  {{- include "mesh.configuration._static_listeners" .  }}
+dynamic_resources:
+  cds_config:
+    resource_api_version: V3
+    api_config_source:
+      api_type: GRPC
+      transport_api_version: V3
+      grpc_services:
+        - envoy_grpc:
+            cluster_name: xds_cluster
+      # For GRPC streaming, skip node identifier on subsequent discovery requests
+      set_node_on_first_message_only: true
+  lds_config:
+    resource_api_version: V3
+    api_config_source:
+      api_type: GRPC
+      transport_api_version: V3
+      grpc_services:
+        - envoy_grpc:
+            cluster_name: xds_cluster
+      # For GRPC streaming, skip node identifier on subsequent discovery requests
+      set_node_on_first_message_only: true
+node:
+  # Eventually to be replaced with more specific envoy identifiers
+  cluster: {{ template "base.name.release" . }}
+  id: {{ .Release.Namespace }}
+{{- else }}
+static_resources:
+  clusters:
+  {{- include "mesh.configuration._static_clusters" .  }}
   {{- /* $ratelimit.enabled will be set to true below if any listener has rate limits configured */ -}}
   {{- $ratelimit := dict "enabled" false -}}
   {{- if .Values.discovery | default false -}}
@@ -187,27 +226,7 @@ static_resources:
     {{- end }}
   {{- end }}
   listeners:
-  {{- $af_aware_dot := . -}}
-  {{- $af_aware_dot = set $af_aware_dot "listen_address" "::" }}
-  {{- include "mesh.configuration._admin_listener" $af_aware_dot | indent 2}}
-  {{- $af_aware_dot = set $af_aware_dot "listen_address" "0.0.0.0" }}
-  {{- include "mesh.configuration._admin_listener" $af_aware_dot | indent 2}}
-  {{- if .Values.mesh.public_port -}}
-  {{- $af_aware_dot = set $af_aware_dot "port" .Values.mesh.public_port }}
-  {{- $af_aware_dot = set $af_aware_dot "listen_address" "::" }}
-  {{- include "mesh.configuration._local_listener" $af_aware_dot | indent 2}}
-  {{- $af_aware_dot = set $af_aware_dot "listen_address" "0.0.0.0" }}
-  {{- include "mesh.configuration._local_listener" $af_aware_dot | indent 2}}
-  {{- range .Values.mesh.restricted_listeners }}
-  {{- $af_aware_dot = set $af_aware_dot "port" .port }}
-  {{- $af_aware_dot = set $af_aware_dot "allow_only" .allow_only }}
-  {{- $af_aware_dot = set $af_aware_dot "listen_address" "::" }}
-  {{- include "mesh.configuration._local_listener" $af_aware_dot | indent 2}}
-  {{- $af_aware_dot = set $af_aware_dot "listen_address" "0.0.0.0" }}
-  {{- include "mesh.configuration._local_listener" $af_aware_dot | indent 2}}
-  {{- end }}
-  {{- $af_aware_dot = unset $af_aware_dot "allow_only" }}
-  {{- end -}}
+  {{- include "mesh.configuration._static_listeners" .  }}
   {{- if .Values.discovery | default false -}}
     {{- range $name := .Values.discovery.listeners }}
       {{- /* Fetch the listener configuration from global services_proxy structure */ -}}
@@ -233,6 +252,7 @@ static_resources:
       {{- include "mesh.configuration._tcp_listener" $values | indent 2 }}
     {{- end -}}
   {{- end -}}
+{{- end -}}
 {{- end -}}
 
 
@@ -917,3 +937,39 @@ transport_socket:
         trusted_ca:
           filename: /etc/ssl/certs/ca-certificates.crt
 {{- end -}}
+
+{{/* Static clusters (local, tracing, and admin). */}}
+{{- define "mesh.configuration._static_clusters" }}
+{{- if .Values.mesh.public_port -}}
+{{- include "mesh.configuration._local_cluster" . | indent 2 }}
+{{- end -}}
+{{- if (.Values.mesh.tracing | default dict).enabled }}
+{{- include "mesh.configuration._tracing_cluster" . | indent 2}}
+{{- end -}}
+{{- include "mesh.configuration._admin_cluster" . | indent 2 }}
+{{- end }}
+
+{{/* Static listeners.  */}}
+{{- define "mesh.configuration._static_listeners" }}
+{{- $af_aware_dot := . -}}
+{{- $af_aware_dot = set $af_aware_dot "listen_address" "::" }}
+{{- include "mesh.configuration._admin_listener" $af_aware_dot | indent 2}}
+{{- $af_aware_dot = set $af_aware_dot "listen_address" "0.0.0.0" }}
+{{- include "mesh.configuration._admin_listener" $af_aware_dot | indent 2}}
+{{- if .Values.mesh.public_port -}}
+{{- $af_aware_dot = set $af_aware_dot "port" .Values.mesh.public_port }}
+{{- $af_aware_dot = set $af_aware_dot "listen_address" "::" }}
+{{- include "mesh.configuration._local_listener" $af_aware_dot | indent 2}}
+{{- $af_aware_dot = set $af_aware_dot "listen_address" "0.0.0.0" }}
+{{- include "mesh.configuration._local_listener" $af_aware_dot | indent 2}}
+{{- range .Values.mesh.restricted_listeners }}
+{{- $af_aware_dot = set $af_aware_dot "port" .port }}
+{{- $af_aware_dot = set $af_aware_dot "allow_only" .allow_only }}
+{{- $af_aware_dot = set $af_aware_dot "listen_address" "::" }}
+{{- include "mesh.configuration._local_listener" $af_aware_dot | indent 2}}
+{{- $af_aware_dot = set $af_aware_dot "listen_address" "0.0.0.0" }}
+{{- include "mesh.configuration._local_listener" $af_aware_dot | indent 2}}
+{{- end }}
+{{- $af_aware_dot = unset $af_aware_dot "allow_only" }}
+{{- end -}}
+{{- end }}

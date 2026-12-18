@@ -1,3 +1,8 @@
+## configuration 1.16.2
+
+- Add opt-in xDS config support (mesh.sophroid.enabled)
+- Template static clusters & listeners
+
 ## configuration 1.16.1
 
 - Add mesh.max_stream_duration, setting route-level `max_stream_duration` on the
