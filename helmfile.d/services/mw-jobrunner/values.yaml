@@ -7,9 +7,8 @@ resources:
   # September 2025 Switchover sizing for *single-DC* serving:
   # NOTE: These numbers are currently identical, since jobrunners are active/passive.
   #replicas: 140
-
-  #replicas: 80
-  replicas: 1  # Keep 1 replica, migration serves the rest (T439955)
+  # November 2026 sizing for *multi-DC* serving:
+  replicas: 80
 
 mesh:
   image_version: 1.40.1-1
