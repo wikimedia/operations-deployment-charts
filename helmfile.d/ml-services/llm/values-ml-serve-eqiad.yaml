@@ -318,6 +318,10 @@ inference_services:
                       operator: In
                       values: ["24G"]
 
+# Prometheus that KEDA reads vLLM's metrics from, for services with autoscaling.
+autoscaling:
+  prometheus: http://prometheus.svc.eqiad.wmnet/k8s-mlserve
+
 llm_inference_services:
   # General-purpose chat/completions LLM. Named "llm-*" so the rest-gateway
   # liftwing_llm route group matches it by name and applies the LiftWingLLM
@@ -457,7 +461,13 @@ llm_inference_services:
     model:
       uri: s3://wmf-ml-models/llm/Qwen3.8-27B-FP8/
       name: llm-qwen38-27b
-    replicas: 2
+    # Keep ~10 running + waiting requests per replica (at most 16 run, --max-num-seqs). A new replica
+    # needs 6-7 min to serve; scale-down waits 10 min, longer than a pod start, so short dips keep replicas.
+    autoscaling:
+      minReplicas: 2
+      maxReplicas: 6
+      targetRequests: 10
+      scaleDownStabilizationSeconds: 600
     template:
       containers:
         - name: main
