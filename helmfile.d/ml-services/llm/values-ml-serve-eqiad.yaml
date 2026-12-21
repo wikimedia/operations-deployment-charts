@@ -322,6 +322,10 @@ inference_services:
 autoscaling:
   prometheus: http://prometheus.svc.eqiad.wmnet/k8s-mlserve
 
+# Endpoint picker routing, for services with `router:`.
+router:
+  enabled: true
+
 llm_inference_services:
   # General-purpose chat/completions LLM. Named "llm-*" so the rest-gateway
   # liftwing_llm route group matches it by name and applies the LiftWingLLM
@@ -468,6 +472,11 @@ llm_inference_services:
       maxReplicas: 6
       targetRequests: 10
       scaleDownStabilizationSeconds: 600
+    # Send requests to the replica with the longest cached prefix and the lowest load.
+    router:
+      gateway: {}
+      route: {}
+      scheduler: {}
     template:
       containers:
         - name: main
@@ -487,10 +496,8 @@ llm_inference_services:
             # Keep the behavior of the old InferenceService: thinking off by
             # default, and no tools sent to the model when tool_choice is "none".
             # The value is word-split by the preset: JSON must have no spaces.
-            # Prefix caching stays off. vLLM enables it by default, but not
-            # for hybrid models like Qwen3.8. When it is on, vLLM 0.22.1 uses
-            # its experimental Mamba "align" mode, which stopped the engine on
-            # clef (EngineDeadError).
+            # vLLM 0.32 turns on prefix caching for this hybrid model, in Mamba
+            # "align" mode: cache blocks of 1600 tokens, and only full blocks hit.
             - name: VLLM_ADDITIONAL_ARGS
               value: >-
                 --trust-remote-code
