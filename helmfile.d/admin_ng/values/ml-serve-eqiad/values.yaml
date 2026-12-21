@@ -14,6 +14,17 @@ chartVersions:
 namespaces:
   keda:
     systemNamespace: true
+  # llm-qwen38-27b autoscales to 6 replicas (16 cpu, 32Gi each). Leave room for
+  # rollouts and for more autoscaled services, so they do not fail at the quota.
+  llm:
+    resourcequota:
+      compute:
+        requests:
+          cpu: "400"
+          memory: "800Gi"
+        limits:
+          cpu: "400"
+          memory: "800Gi"
   experimental:
     resourcequota:
       compute:
