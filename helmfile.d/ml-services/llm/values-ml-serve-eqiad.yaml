@@ -468,8 +468,8 @@ llm_inference_services:
     # Keep ~10 running + waiting requests per replica (at most 16 run, --max-num-seqs). A new replica
     # needs 6-7 min to serve; scale-down waits 10 min, longer than a pod start, so short dips keep replicas.
     autoscaling:
-      minReplicas: 2
-      maxReplicas: 6
+      minReplicas: 5
+      maxReplicas: 8
       targetRequests: 10
       scaleDownStabilizationSeconds: 600
     # Send requests to the replica with the longest cached prefix and the lowest load.
