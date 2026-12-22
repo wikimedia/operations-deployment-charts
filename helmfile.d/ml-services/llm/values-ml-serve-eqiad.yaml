@@ -465,7 +465,7 @@ llm_inference_services:
     model:
       uri: s3://wmf-ml-models/llm/Qwen3.8-27B-FP8/
       name: llm-qwen38-27b
-    # Keep ~10 running + waiting requests per replica (at most 16 run, --max-num-seqs). A new replica
+    # Keep ~10 running + waiting requests per replica (at most 64 run, --max-num-seqs). A new replica
     # needs 6-7 min to serve; scale-down waits 10 min, longer than a pod start, so short dips keep replicas.
     autoscaling:
       minReplicas: 5
@@ -536,8 +536,8 @@ llm_inference_services:
                 --max-model-len 262144
                 --kv-cache-dtype fp8
                 --gpu-memory-utilization 0.85
-                --max-num-seqs 16
-                --max-num-batched-tokens 8192
+                --max-num-seqs 64
+                --max-num-batched-tokens 16384
                 --block-size 64
                 --attention-backend TRITON_ATTN
                 --reasoning-parser qwen3
