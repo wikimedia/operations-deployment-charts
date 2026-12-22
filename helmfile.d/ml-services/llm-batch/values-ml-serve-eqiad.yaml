@@ -48,7 +48,7 @@ inference_services:
 
 llm_inference_services:
   # Batch copy of llm-qwen38-27b in the llm namespace. The vLLM settings are
-  # the same as in llm.
+  # the same as in llm, except --max-model-len (32768 here).
   qwen38-27b:
     model:
       uri: s3://wmf-ml-models/llm/Qwen3.8-27B-FP8/
@@ -95,7 +95,7 @@ llm_inference_services:
                 --exclude-tools-when-tool-choice-none
                 --default-chat-template-kwargs {"enable_thinking":false}
             - name: VLLM_ROCM_USE_AITER
-              value: "0"
+              value: "1"
             - name: TORCH_BLAS_PREFER_HIPBLASLT
               value: "1"
             - name: MAX_JOBS
