@@ -473,10 +473,40 @@ llm_inference_services:
       targetRequests: 10
       scaleDownStabilizationSeconds: 600
     # Send requests to the replica with the longest cached prefix and the lowest load.
+    # The KServe default scorers see load only when requests wait in vLLM, so a pod with
+    # a prefix match gets new requests while it is full. active-request-scorer counts the
+    # in-flight requests of each pod in the endpoint picker.
     router:
       gateway: {}
       route: {}
-      scheduler: {}
+      scheduler:
+        config:
+          inline:
+            apiVersion: inference.networking.x-k8s.io/v1alpha1
+            kind: EndpointPickerConfig
+            plugins:
+              - type: single-profile-handler
+              - type: queue-scorer
+              - type: kv-cache-utilization-scorer
+              - type: prefix-cache-scorer
+              - type: no-hit-lru-scorer
+              - type: inflight-load-producer
+              - type: active-request-scorer
+              - type: max-score-picker
+            schedulingProfiles:
+              - name: default
+                plugins:
+                  - pluginRef: queue-scorer
+                    weight: 2
+                  - pluginRef: kv-cache-utilization-scorer
+                    weight: 2
+                  - pluginRef: prefix-cache-scorer
+                    weight: 3
+                  - pluginRef: no-hit-lru-scorer
+                    weight: 2
+                  - pluginRef: active-request-scorer
+                    weight: 2
+                  - pluginRef: max-score-picker
     template:
       containers:
         - name: main
